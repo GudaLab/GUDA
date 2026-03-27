@@ -31,7 +31,7 @@ GUDA supports three runtime profiles:
 
 - `-profile conda`
 - `-profile apptainer`
-- `-profile slurm,docker`
+- `-profile docker`
 
 The package is set up so existing runtime assets are reused instead of downloaded again:
 
