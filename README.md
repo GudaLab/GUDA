@@ -29,8 +29,8 @@ GUDA is a Nextflow DSL2 pipeline for de novo assembly, repeat masking, annotatio
 
 GUDA supports three runtime profiles:
 
-- `-profile slurm,conda`
-- `-profile slurm,apptainer`
+- `-profile conda`
+- `-profile apptainer`
 - `-profile slurm,docker`
 
 The package is set up so existing runtime assets are reused instead of downloaded again:
