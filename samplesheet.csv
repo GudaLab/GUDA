@@ -1,0 +1,7 @@
+genome_name,read_type,fastq_1,fastq_2,genome_size
+# Long reads (ONT/PacBio): put the FASTQ in fastq_1 and leave fastq_2 blank
+Example_ONT,long,/path/to/ont_reads.fastq.gz,,200m
+# Short reads (Illumina): paired-end (R2 optional; GUDA will infer R2 from R1 if it exists)
+Example_Illumina_PE,short,/path/to/sample_R1.fastq.gz,,200m
+# Short reads: single-end
+Example_Illumina_SE,short,/path/to/sample.fastq.gz,,200m

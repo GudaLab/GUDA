@@ -1,0 +1,4 @@
+name: velvet
+channels: [conda-forge, bioconda]
+dependencies:
+  - velvet=1.2.10

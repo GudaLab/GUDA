@@ -1,0 +1,56 @@
+# GUDA MultiQC configuration
+# Keep report sections in a pipeline-like order.
+
+title: "GUDA MultiQC report"
+subtitle: "GUDA — Genome Unified De novo Assembly & Annotation"
+report_comment: "This report summarizes QC, trimming, assembly, repeats and BUSCO outputs produced by the GUDA pipeline."
+
+# Prefer sample-centric names in the report. We generate filenames that start with
+# genome_name + read_type + stage (+ read or assembler ID where needed) and let MultiQC
+# use those filenames for sample identifiers in modules where content-based names are ambiguous.
+use_filename_as_sample_name:
+  - fastqc
+  - nanostat
+
+# Clean technical suffixes after filenames are promoted to sample identifiers.
+extra_fn_clean_trim:
+  - ".NanoStats"
+  - ".NanoPlot-report"
+
+# Make labels readable without exposing tool-centric prefixes.
+sample_names_replace:
+  "__": " | "
+  "before_trimming": "raw"
+  "after_trimming": "trimmed"
+  "before_masking": "before masking"
+  "after_masking": "after masking"
+
+# Order modules/sections roughly following the pipeline execution flow
+# Note: MultiQC has no native AUGUSTUS section; Augustus outputs are in Annotation_result/.
+module_order:
+  - nanoplot
+  - fastqc
+  - fastp
+  - porechop
+  - quast
+  - busco
+  - repeatmasker
+  - software_versions
+
+report_section_order:
+  nanoplot:
+    order: 80
+  fastqc:
+    order: 70
+  fastp:
+    order: 60
+  porechop:
+    order: 50
+  quast:
+    order: 40
+  busco:
+    order: 30
+  repeatmasker:
+    order: 20
+  software_versions:
+    order: 10

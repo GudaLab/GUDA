@@ -1,0 +1,4 @@
+name: shasta
+channels: [conda-forge, bioconda]
+dependencies:
+  - shasta=0.14.0

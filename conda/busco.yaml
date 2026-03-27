@@ -1,0 +1,7 @@
+name: busco
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - busco=6.0.0
+  - sepp=4.5.5

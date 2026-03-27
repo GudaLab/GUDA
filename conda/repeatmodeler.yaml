@@ -1,0 +1,6 @@
+name: repeatmodeler
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - repeatmodeler=2.0.7
