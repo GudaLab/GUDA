@@ -140,7 +140,7 @@ nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet
 ```bash
 nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --busco_lineage aves_odb10 --augustus_species chicken --run_repeats true --dfam_parts 0,2
 ```
-## To Skip repeats and annotations
+## To skip repeats and annotations
 ```bash
 nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --skip_repeatmodeler, --skip_repeatmasker, --skip_busco, --skip_augustus
 ```
