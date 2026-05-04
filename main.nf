@@ -14,6 +14,10 @@ Features
   - BUSCO per assembly (optional)
   - Augustus prediction + gffread extraction per assembly
   - QUAST per genome (runs after all assemblies for that genome complete; optional reference)
+  - REPEATMODELER2 + REPEATMASKER
+  - BUSCO per assembly (After Repeatmask)
+  - Augustus prediction + gffread extraction (After Repeatmask)
+  - QUAST per genome (runs after all assemblies for that genome complete after Repeatmask)
   - MultiQC at the end
 
 Notes
@@ -573,7 +577,7 @@ process SPADES {
   maxRetries 2
 
   cpus   { scaleCpus((params.spades_cpus ?: 24) as int, task.attempt) }
-  memory { scaleMem(params.spades_mem ?: '120 GB', task.attempt) }
+  memory { scaleMem(params.spades_mem ?: '250 GB', task.attempt) }
   time   { scaleTime(params.spades_time ?: '167h', task.attempt) }
 
   conda "${params.conda_env_root}/spades-4.2.0"
@@ -590,10 +594,11 @@ process SPADES {
   set -euo pipefail
   mkdir -p spades_out
   READS=( !{reads} )
+  SPADES_MEM_GB=!{ Math.max(1, task.memory.toGiga() as int) }
   if [[ ${#READS[@]} -eq 2 ]]; then
-    spades.py --careful -1 "${READS[0]}" -2 "${READS[1]}" -t !{task.cpus} -m 110 !{params.spades_args ?: ""} -o spades_out
+    spades.py --careful -1 "${READS[0]}" -2 "${READS[1]}" -t !{task.cpus} -m ${SPADES_MEM_GB} !{params.spades_args ?: ""} -o spades_out
   else
-    spades.py --careful -s "${READS[0]}" -t !{task.cpus} -m 110 !{params.spades_args ?: ""} -o spades_out
+    spades.py --careful -s "${READS[0]}" -t !{task.cpus} -m ${SPADES_MEM_GB} !{params.spades_args ?: ""} -o spades_out
   fi
   if [[ -s spades_out/scaffolds.fasta ]]; then
     cp spades_out/scaffolds.fasta assembly.fasta
@@ -1407,7 +1412,7 @@ process CANU {
     TECH_FLAG="-pacbio-hifi"
   fi
 
-  canu     -p sample -d canu_out     genomeSize="!{genome_size}"     useGrid=false     batThreads=!{task.cpus}     minReadLength=1000     minOverlapLength=500     !{params.canu_args ?: ""}     ${TECH_FLAG} "${READS[@]}"
+  canu     -p sample -d canu_out     genomeSize="!{genome_size}"     useGrid=false     batThreads=!{task.cpus}     minReadLength=1000     minOverlapLength=500     !{ (params.canu_args != null && params.canu_args.toString().trim()) ? params.canu_args : "stopOnLowCoverage=8 minInputCoverage=2" }     ${TECH_FLAG} "${READS[@]}"
 
   [[ -s canu_out/sample.contigs.fasta ]] || { echo "Canu contigs not found" >&2; ls -lh canu_out || true; exit 3; }
   cp canu_out/sample.contigs.fasta assembly.fasta
