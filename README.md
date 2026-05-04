@@ -46,33 +46,13 @@ Key runtime paths:
 - `APPTAINER_CACHEDIR=/path/to/apptainer_cache`
 - `NXF_APPTAINER_CACHEDIR=/path/to/apptainer_cache`
 
-## Included launchers
+## Included eg: launchers
 
 The package contains one generic SLURM launcher and compatibility wrappers:
 
-- `run_GUDA.slurm`
-- `run_GUDA_conda.slurm`
-- `run_GUDA_apptainer.slurm`
-- `run_GUDA_docker.slurm`
-- `conda_run.slurm`
-- `apptainer_run.slurm`
-- `docker_run.slurm`
-
-The wrappers simply set `GUDA_PROFILE` and delegate to `run_GUDA.slurm`.
-
-### Generic launcher usage
-
-```bash
-sbatch run_GUDA.slurm conda      GUDA_nextflow_pipeline samplesheet.csv assembly_result_conda      diptera_odb10 fly
-sbatch run_GUDA.slurm apptainer  GUDA_nextflow_pipeline samplesheet.csv assembly_result_apptainer  diptera_odb10 fly
-sbatch run_GUDA.slurm docker     GUDA_nextflow_pipeline samplesheet.csv assembly_result_docker     diptera_odb10 fly
-```
-
-You can also use an environment variable instead of the first positional argument:
-
-```bash
-GUDA_PROFILE=conda sbatch run_GUDA.slurm GUDA_nextflow_pipeline samplesheet.csv assembly_result_conda diptera_odb10 fly
-```
+- `example_slurm_files/apptainer/apptainer_run.slurm` and 'example_slurm_files/appatainer/custom_apptainer.config'
+- `example_slurm_files/conda/conda_run.slurm` and 'example_slurm_files/conda/custom_conda.config'
+- 
 
 ### Launcher environment variables
 
@@ -84,31 +64,6 @@ GUDA_PROFILE=conda sbatch run_GUDA.slurm GUDA_nextflow_pipeline samplesheet.csv 
 - `GUDA_CONDA_CACHE`: Nextflow Conda cache directory
 - `BOOTSTRAP_RUNTIME_ASSETS` or `GUDA_BOOTSTRAP_RUNTIME_ASSETS`: `true` or `false`
 - `EXTRA_ARGS`: extra Nextflow CLI fragments appended to the launch command
-
-## Minimal CLI examples
-
-### Conda
-
-```bash
-nextflow run main.nf   -profile slurm,conda   -c custom_conda.config   --samplesheet samplesheet.csv   --outdir assembly_result_conda   --conda_env_root "$PWD/conda/tool_envs"   -resume
-```
-
-### Apptainer
-
-```bash
-mkdir -p apptainer_cache apptainer_tmp
-export APPTAINER_CACHEDIR="$PWD/apptainer_cache"
-export APPTAINER_TMPDIR="$PWD/apptainer_tmp"
-export NXF_APPTAINER_CACHEDIR="$APPTAINER_CACHEDIR"
-
-nextflow run main.nf   -profile slurm,apptainer   -c custom_apptainer.config   --samplesheet samplesheet.csv   --outdir assembly_result_apptainer   -resume
-```
-
-### Docker
-
-```bash
-nextflow run main.nf   -profile slurm,docker   -c custom_docker.config   --samplesheet samplesheet.csv   --outdir assembly_result_docker   -resume
-```
 
 ## Samplesheet format
 
@@ -134,12 +89,68 @@ If `fastq_2` is blank for short reads, GUDA tries to infer R2 from `_R1`, `_1`, 
 You can also generate a samplesheet automatically:
 
 ```bash
-python3 bin/make_samplesheet.py --genome_name GenomeA --read_type long  --fastq_dir /path/to/long_fastqs    --genome_size 200m --out samplesheet.csv
+python3 bin/make_samplesheet.py --genome_name GenomeA --read_type long --fastq_dir /path/to/long_fastqs --genome_size 200m --out samplesheet.csv
+#Adding multiple samples
 python3 bin/make_samplesheet.py --genome_name GenomeB --read_type short --fastq_dir /path/to/illumina_fastqs --genome_size 200m --out samplesheet.csv --append
 ```
 
-## Important workflow notes
+## Minimal CLI examples
 
+### Conda
+
+```bash
+nextflow run main.nf -profile slurm,conda -c custom_conda.config --samplesheet samplesheet.csv --outdir assembly_result_conda --conda_env_root "$PWD/conda/tool_envs"
+```
+
+### Apptainer
+
+```bash
+mkdir -p apptainer_cache apptainer_tmp
+export APPTAINER_CACHEDIR="$PWD/apptainer_cache"
+export APPTAINER_TMPDIR="$PWD/apptainer_tmp"
+export NXF_APPTAINER_CACHEDIR="$APPTAINER_CACHEDIR"
+
+nextflow run main.nf -profile slurm,apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result_apptainer
+```
+
+### Docker
+
+```bash
+nextflow run main.nf -profile slurm,docker -c custom_docker.config --samplesheet samplesheet.csv --outdir assembly_result_docker
+```
+
+
+# Minimal Run
+```bash
+nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result
+```
+## To Skip QC and trimming
+```bash
+nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --skip_qc --skip_trimming
+```
+## To run only assembly and skip other functions
+```bash
+nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --assembly_only
+```
+## To skip specific assembler eg. SPAdes
+```bash
+nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --skip_spades
+```
+## To do Annotation and Repeats masking 
+```bash
+nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --busco_lineage aves_odb10 --augustus_species chicken --run_repeats true --dfam_parts 0,2
+```
+## To Skip repeats and annotations
+```bash
+nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --skip_repeatmodeler, --skip_repeatmasker, --skip_busco, --skip_augustus
+```
+## If the task stopped resuming from the stage where it stopped
+```bash
+nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --assembly_only -resume
+```
+
+## Important workflow notes
+- Refer the following selection for Augustus species: https://github.com/GudaLab/GUDA/blob/main/docs/augustus_species.txt, Busco: https://github.com/GudaLab/GUDA/blob/main/docs/busco_lineages.txt and dfam https://www.dfam.org/releases/current/families/FamDB/README.txt for the proper species selection.
 - BUSCO lineage default is `diptera_odb10`.
 - Short-read assemblers now adapt to observed read length, so 36 bp, 50 bp, 75 bp, 150 bp, and similar short-read lengths are supported without hard-coded assumptions.
 - MultiQC sample naming is sample-centric instead of tool-centric for QC, QUAST, and BUSCO reporting.
