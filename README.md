@@ -46,6 +46,10 @@ Key runtime paths:
 - `APPTAINER_CACHEDIR=/path/to/apptainer_cache`
 - `NXF_APPTAINER_CACHEDIR=/path/to/apptainer_cache`
 
+
+## Requirement
+- Linux dominates the High-Performance Computing (HPC) server, Minum of ~56 to 72 CPU and 250 RAM
+
 ## Included eg: launchers
 
 The package contains one generic SLURM launcher and compatibility wrappers:
