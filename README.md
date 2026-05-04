@@ -124,7 +124,7 @@ nextflow run main.nf -profile slurm,docker -c custom_docker.config --samplesheet
 ```bash
 nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result
 ```
-## To Skip QC and trimming
+## To skip QC and trimming
 ```bash
 nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --skip_qc --skip_trimming
 ```
