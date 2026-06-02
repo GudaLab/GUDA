@@ -1,0 +1,4 @@
+genome_name,read_type,fastq_1,fastq_2,genome_size
+SRR37211250,long,/storage5/work/subu/Denovo_assembly/ONT/DM/fastq/SRR37211250.fastq.gz,,140m
+SRR37212752,short,/storage5/work/subu/Denovo_assembly/illumina/DM/fastq/SRR37212752_R1.fastq.gz,/storage5/work/subu/Denovo_assembly/illumina/DM/fastq/SRR37212752_R2.fastq.gz,140m
+SRR37072411,long,/storage5/work/subu/Denovo_assembly/PacBio/DM/fastq/SRR37072411.fastq.gz,,140m
