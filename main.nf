@@ -83,11 +83,41 @@ if( selectedProfiles.contains('apptainer') ) {
 // NOTE: Nextflow `-resume` only works when reusing the same `workDir`.
 // Keep process configuration deterministic across runs to maximize cache reuse.
 
+def useSlurmAllocationResources() {
+  return params.use_slurm_allocation != null && params.use_slurm_allocation.toString().toBoolean()
+}
+
+def slurmAllocationCpus() {
+  return params.slurm_allocation_cpus ? (params.slurm_allocation_cpus as int) : null
+}
+
+def slurmAllocationMem() {
+  return params.slurm_allocation_mem ? MemoryUnit.of(params.slurm_allocation_mem.toString()) : null
+}
+
+if( useSlurmAllocationResources() && selectedProfiles.contains('slurm') ) {
+  def allocCpus = slurmAllocationCpus()
+  def allocMem = slurmAllocationMem()
+  if( allocCpus || allocMem ) {
+    log.info "Using SLURM allocation for process resources: cpus=${allocCpus ?: 'configured defaults'}, memory=${allocMem ?: 'configured defaults'}"
+    log.info "Running process tasks inside the current SLURM allocation; no nested sbatch jobs will be submitted."
+  }
+  else {
+    log.warn "No SLURM allocation CPU/RAM environment variables were detected; using configured process resource defaults."
+  }
+}
+
 def scaleCpus(int base, int attempt) {
+  if( useSlurmAllocationResources() ) {
+    def allocationCpus = slurmAllocationCpus()
+    if( allocationCpus ) {
+      return allocationCpus
+    }
+  }
   def maxC = (params.max_cpus ?: base) as int
   def perNode = params.max_cpus_per_node ? (params.max_cpus_per_node as int) : null
   // attempt is 1-based. On each retry, add a fixed increment (avoid doubling requests).
-  def addC = (params.retry_add_cpus ?: 15) as int
+  def addC = (params.retry_add_cpus ?: 16) as int
   def inc = Math.max((attempt ?: 1) - 1, 0)
   def scaled = base + (addC * inc)
   def capped = Math.min(scaled, maxC)
@@ -97,6 +127,12 @@ def scaleCpus(int base, int attempt) {
 }
 
 def scaleMem(def base, int attempt) {
+  if( useSlurmAllocationResources() ) {
+    def allocationMem = slurmAllocationMem()
+    if( allocationMem ) {
+      return allocationMem
+    }
+  }
   def m = (base instanceof MemoryUnit) ? base : MemoryUnit.of(base.toString())
   // attempt is 1-based. On each retry, add a fixed increment (avoid doubling requests).
   def addM = params.retry_add_mem ?: '64 GB'
@@ -130,9 +166,9 @@ process CHECK_INPUTS {
   tag 'check_inputs'
   publishDir path: { "${params.outdir}/pipeline_info" }, mode: 'copy', overwrite: true, failOnError: false
 
-  cpus { (params.check_inputs_cpus ?: 1) as int }
-  memory { params.check_inputs_mem ?: '1 GB' }
-  time { params.check_inputs_time ?: '1h' }
+  cpus { scaleCpus((params.check_inputs_cpus ?: 1) as int, task.attempt) }
+  memory { scaleMem(params.check_inputs_mem ?: '1 GB', task.attempt) }
+  time { scaleTime(params.check_inputs_time ?: '1h', task.attempt) }
 
   input:
   path samplesheet
@@ -1355,7 +1391,8 @@ process NEXTDENOVO {
     fi
   done
 
-  python3 !{projectDir}/bin/make_nextdenovo_cfg.py     --fofn reads.fofn     --genome_size "!{genome_size}"     --workdir nextdenovo_work     --threads !{task.cpus}     --mem "!{params.nextdenovo_mem_cfg ?: '120g'}"     --out nextdenovo.cfg
+  ND_MEM_CFG="!{ ((params.use_slurm_allocation != null && params.use_slurm_allocation.toString().toBoolean()) || !params.nextdenovo_mem_cfg) ? ((Math.max(1, task.memory.toGiga() as int) as int).toString() + 'g') : params.nextdenovo_mem_cfg.toString() }"
+  python3 !{projectDir}/bin/make_nextdenovo_cfg.py     --fofn reads.fofn     --genome_size "!{genome_size}"     --workdir nextdenovo_work     --threads !{task.cpus}     --mem "${ND_MEM_CFG}"     --out nextdenovo.cfg
 
   nextDenovo nextdenovo.cfg !{params.nextdenovo_args ?: ""}
 
@@ -1892,6 +1929,10 @@ process QUAST_AFTER_COMBINE_REF {
 process RECORD_PARAMS {
   tag 'record_params'
   publishDir path: { "${params.outdir}/pipeline_info" }, mode: 'copy', overwrite: true, failOnError: false
+
+  cpus   { scaleCpus((params.record_params_cpus ?: 1) as int, task.attempt) }
+  memory { scaleMem(params.record_params_mem ?: '1 GB', task.attempt) }
+  time   { scaleTime(params.record_params_time ?: '1h', task.attempt) }
 
   input:
   path samplesheet
@@ -2649,4 +2690,3 @@ workflow.onError {
     log.warn "GUDA: SLURM cleanup failed: ${e.message}"
   }
 }
-

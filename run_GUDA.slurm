@@ -30,12 +30,36 @@ case "$PROFILE" in
     ;;
 esac
 
+CONFIG_FILE="${GUDA_CONFIG_FILE:-none}"
+POSITIONAL_ARGS=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -c|--config)
+      [[ $# -ge 2 ]] || { echo "ERROR: $1 requires a .config file path" >&2; exit 2; }
+      CONFIG_FILE="$2"
+      shift 2
+      ;;
+    --config=*)
+      CONFIG_FILE="${1#*=}"
+      shift
+      ;;
+    --no-config)
+      CONFIG_FILE="none"
+      shift
+      ;;
+    *)
+      POSITIONAL_ARGS+=( "$1" )
+      shift
+      ;;
+  esac
+done
+set -- "${POSITIONAL_ARGS[@]}"
+
 PIPELINE_DIR="${1:-GUDA}"
 SAMPLESHEET="${2:-samplesheet.csv}"
 OUTDIR="${3:-assembly_result_${PROFILE}}"
 BUSCO_LINEAGE="${4:-diptera_odb10}"
 AUGUSTUS_SPECIES="${5:-fly}"
-CONFIG_FILE="${GUDA_CONFIG_FILE:-${PIPELINE_DIR}/custom_${PROFILE}.config}"
 RUN_ROOT="${GUDA_RUN_ROOT:-$PWD}"
 WORKDIR="${GUDA_WORKDIR:-${RUN_ROOT}/work_${PROFILE}}"
 CONDA_ENV_ROOT="${GUDA_CONDA_ENV_ROOT:-${RUN_ROOT}/conda/tool_envs}"
@@ -75,8 +99,20 @@ esac
 
 command -v nextflow >/dev/null 2>&1 || { echo "ERROR: nextflow is unavailable." >&2; exit 3; }
 [[ -f "$PIPELINE_DIR/main.nf" ]] || { echo "ERROR: pipeline script not found: $PIPELINE_DIR/main.nf" >&2; exit 4; }
-[[ -f "$CONFIG_FILE" ]] || { echo "ERROR: runtime config not found: $CONFIG_FILE" >&2; exit 4; }
 [[ -f "$SAMPLESHEET" ]] || { echo "ERROR: samplesheet not found: $SAMPLESHEET" >&2; exit 4; }
+
+CONFIG_ARGS=()
+case "${CONFIG_FILE,,}" in
+  ''|none|false|off|-)
+    CONFIG_FILE=""
+    echo "[GUDA] Runtime config: built-in nextflow.config only"
+    ;;
+  *)
+    [[ -f "$CONFIG_FILE" ]] || { echo "ERROR: runtime config not found: $CONFIG_FILE" >&2; exit 4; }
+    CONFIG_ARGS=(-c "$CONFIG_FILE")
+    echo "[GUDA] Runtime config: $CONFIG_FILE"
+    ;;
+esac
 
 EXTRA_ARGS="${EXTRA_ARGS:-}"
 RUN_REPEATS="${RUN_REPEATS:-true}"
@@ -104,13 +140,13 @@ fi
 
 nextflow config "$PIPELINE_DIR/main.nf" \
   -profile "slurm,${PROFILE}" \
-  -c "$CONFIG_FILE" \
+  "${CONFIG_ARGS[@]}" \
   > "$OUTDIR/pipeline_info/effective_config.txt" || true
 
 cmd=(
   nextflow run "$PIPELINE_DIR/main.nf"
   -profile "slurm,${PROFILE}"
-  -c "$CONFIG_FILE"
+  "${CONFIG_ARGS[@]}"
   --samplesheet "$SAMPLESHEET"
   --outdir "$OUTDIR"
   --conda_env_root "$CONDA_ENV_ROOT"

@@ -47,9 +47,46 @@ bash "$PIPELINE_DIR/bin/prepare_runtime_assets.sh" \
   "$PWD" \
   "$CONDA_ENV_ROOT"
 
+# No extra config is used by default. Set GUDA_CONFIG_FILE=/path/name.config,
+# or pass --config /path/name.config after the script name, to use any .config file.
+CONFIG_FILE="${GUDA_CONFIG_FILE:-none}"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -c|--config)
+      [[ $# -ge 2 ]] || { echo "ERROR: $1 requires a .config file path" >&2; exit 2; }
+      CONFIG_FILE="$2"
+      shift 2
+      ;;
+    --config=*)
+      CONFIG_FILE="${1#*=}"
+      shift
+      ;;
+    --no-config)
+      CONFIG_FILE="none"
+      shift
+      ;;
+    *)
+      echo "ERROR: unknown argument: $1" >&2
+      exit 2
+      ;;
+  esac
+done
+CONFIG_ARGS=()
+case "${CONFIG_FILE,,}" in
+  ''|none|false|off|-)
+    CONFIG_FILE=""
+    echo "[GUDA] Runtime config: built-in nextflow.config only"
+    ;;
+  *)
+    [[ -f "$CONFIG_FILE" ]] || { echo "ERROR: runtime config not found: $CONFIG_FILE" >&2; exit 4; }
+    CONFIG_ARGS=(-c "$CONFIG_FILE")
+    echo "[GUDA] Runtime config: $CONFIG_FILE"
+    ;;
+esac
+
 nextflow run "$PIPELINE_DIR/main.nf" \
-  -profile conda \
-  -c "$PIPELINE_DIR/custom_conda.config" \
+  -profile slurm,conda \
+  "${CONFIG_ARGS[@]}" \
   --samplesheet samplesheet.csv \
   --outdir DM_assembly_result_conda \
   --busco_lineage diptera_odb10 \

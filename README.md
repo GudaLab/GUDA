@@ -33,6 +33,14 @@ GUDA supports three runtime profiles:
 - `-profile apptainer`
 - `-profile docker`
 
+On Slurm clusters, combine the Slurm profile with one runtime profile:
+
+- `-profile slurm,conda`
+- `-profile slurm,apptainer`
+- `-profile slurm,docker`
+
+Use `-profile slurm,<runtime>` when each pipeline process should be submitted as its own Slurm child job. Use only `-profile conda`, `-profile apptainer`, or `-profile docker` for local/non-Slurm execution, or only when a user config deliberately sets the executor.
+
 The package is set up so existing runtime assets are reused instead of downloaded again:
 
 - **Conda**: each tool gets a named reusable environment under `--conda_env_root`, such as `fastqc-0.12.1`, `busco-6.0.0`, and `repeatmasker-4.2.2`.
@@ -47,27 +55,93 @@ Key runtime paths:
 - `NXF_APPTAINER_CACHEDIR=/path/to/apptainer_cache`
 
 
-## Requirement
-- Linux dominates the High-Performance Computing (HPC) server, Minum of ~56 to 72 CPU and 250 RAM
+## Requirements
+- Linux is recommended for full HPC assembly runs.
+- Practical large-genome runs commonly need about 56 to 72 CPUs and at least 250 GB RAM for the heaviest assemblers.
+- Smaller genomes or QC-only runs can use fewer resources, but long-read assembly, hybrid SPAdes, Canu, Flye, and repeat annotation often need more memory and time.
 
-## Included eg: launchers
+## Included Slurm launchers
 
-The package contains one generic SLURM launcher and compatibility wrappers:
+The package contains one generic Slurm launcher and compatibility wrappers:
 
-- `example_slurm_files/apptainer/apptainer_run.slurm` and 'example_slurm_files/appatainer/custom_apptainer.config'
-- `example_slurm_files/conda/conda_run.slurm` and 'example_slurm_files/conda/custom_conda.config'
-- 
+- `example_slurm_files/apptainer/apptainer_run.slurm` and `example_slurm_files/apptainer/custom_apptainer.config`
+- `example_slurm_files/conda/conda_run.slurm` and `example_slurm_files/conda/custom_conda.config`
+- `run_GUDA_conda.slurm`, `run_GUDA_apptainer.slurm`, and `run_GUDA_docker.slurm` wrappers around the generic `run_GUDA.slurm`
+
+The launcher scripts do not add an extra config file by default. To use any Nextflow config file, pass any file name ending in `.config`; it does not need to be named `custom_*.config`:
+
+```bash
+sbatch run_GUDA.slurm --profile apptainer --config my_cluster.config
+sbatch run_GUDA_apptainer.slurm --config lab_hpc.config
+GUDA_CONFIG_FILE=my_cluster.config sbatch run_GUDA_conda.slurm
+```
+
+To force the built-in `nextflow.config` only:
+
+```bash
+sbatch run_GUDA.slurm --profile docker --no-config
+```
+
+You can also pass a config file directly to Nextflow:
+
+```bash
+nextflow run main.nf -profile slurm,apptainer -c my_cluster.config --samplesheet samplesheet.csv --outdir assembly_result
+```
 
 ### Launcher environment variables
 
 - `GUDA_PROFILE`: `conda`, `apptainer`, or `docker`
-- `GUDA_CONFIG_FILE`: alternate config file
+- `GUDA_CONFIG_FILE`: optional config file with any `.config` name; leave unset, or set to `none`, `false`, `off`, or `-`, to run with only the built-in `nextflow.config`
 - `GUDA_RUN_ROOT`: base directory for `.nextflow`, work, caches, and reusable assets
 - `GUDA_WORKDIR`: explicit Nextflow work directory
 - `GUDA_CONDA_ENV_ROOT`: named reusable Conda env directory
 - `GUDA_CONDA_CACHE`: Nextflow Conda cache directory
 - `BOOTSTRAP_RUNTIME_ASSETS` or `GUDA_BOOTSTRAP_RUNTIME_ASSETS`: `true` or `false`
 - `EXTRA_ARGS`: extra Nextflow CLI fragments appended to the launch command
+
+### Slurm resource behavior
+
+By default, GUDA does not copy the parent `sbatch` CPU and memory allocation into every process:
+
+```groovy
+params.use_slurm_allocation = false
+```
+
+With the default setting, `#SBATCH -c` and `#SBATCH --mem` reserve resources for the Nextflow driver job only. Child tool jobs use the resource values from `nextflow.config`, command-line parameters, or the supplied `.config` file.
+
+This default is defined in the base `nextflow.config`, so it applies whether or not a custom `-c *.config` file is used, unless the custom config explicitly overrides it.
+
+To intentionally run all tools inside the current parent `sbatch` allocation, enable allocation mode:
+
+```bash
+nextflow run main.nf -profile slurm,apptainer --use_slurm_allocation true --samplesheet samplesheet.csv --outdir assembly_result
+```
+
+In allocation mode, GUDA uses the parent Slurm allocation CPU/RAM values for processes and runs the workflow inside that allocation instead of creating separate child Slurm jobs. Leave `--use_slurm_allocation false` for normal Slurm child-job execution.
+
+### Custom config files
+
+Custom config files are optional and can have any name ending in `.config`, such as `my_cluster.config`, `lab_hpc.config`, or `gpu_partition.config`. Put only the site-specific changes in the custom config:
+
+```groovy
+params {
+  use_slurm_allocation = false
+  max_cpus_per_node = 78
+  max_mem_per_node = '480 GB'
+}
+
+process {
+  queueSize = 20
+
+  withName: 'SPADES' {
+    cpus = 78
+    memory = '480 GB'
+    time = '20d'
+  }
+}
+```
+
+Do not add `useSlurmAllocationResources` as a `process` directive in a config file. It is not a Nextflow directive; use `params.use_slurm_allocation = false` or the command-line flag `--use_slurm_allocation false` instead.
 
 ## Samplesheet format
 
@@ -94,16 +168,42 @@ You can also generate a samplesheet automatically:
 
 ```bash
 python3 bin/make_samplesheet.py --genome_name GenomeA --read_type long --fastq_dir /path/to/long_fastqs --genome_size 200m --out samplesheet.csv
-#Adding multiple samples
+# Adding multiple samples
 python3 bin/make_samplesheet.py --genome_name GenomeB --read_type short --fastq_dir /path/to/illumina_fastqs --genome_size 200m --out samplesheet.csv --append
+```
+
+## Important workflow notes
+- Choose valid names from the AUGUSTUS species list: https://github.com/GudaLab/GUDA/blob/main/docs/augustus_species.txt, default is `generic` 
+- Choose valid names BUSCO lineages: https://github.com/GudaLab/GUDA/blob/main/docs/busco_lineages.txt, and  BUSCO lineage default is `diptera_odb12`
+- Choose valid dfam_parts family database documentation: https://www.dfam.org/releases/current/families/FamDB/README.txt, default is 0
+- `-resume` only resumes runs that share the same Nextflow work directory/cache. If Nextflow says the project has never run before, the previous work directory or `.nextflow` cache was not found from the current launch location.
+- If temporary storage is limited on your server, assign a larger location through Slurm or a custom `.config` file.
+```groovy
+env {
+  TMPDIR = '/path/to/TMPDir'
+}
 ```
 
 ## Minimal CLI examples
 
+These examples use normal Slurm child-job mode. For local/non-Slurm runs, remove `slurm,` from the profile.
+
 ### Conda
 
 ```bash
-nextflow run main.nf -profile slurm,conda -c custom_conda.config --samplesheet samplesheet.csv --outdir assembly_result_conda --conda_env_root "$PWD/conda/tool_envs"
+export NXF_HOME="${NXF_HOME:-$PWD/.nextflow}"
+export NXF_WORK="$PWD/work"
+export TMPDIR="$PWD/conda_tmp"
+export CONDA_PKGS_DIRS="$PWD/conda_pkgs"
+export CONDA_ENV_ROOT="$PWD/conda/tool_envs"
+export CONDA_ENVS_PATH="$CONDA_ENV_ROOT"
+export NXF_CONDA_CACHEDIR="$CONDA_ENV_ROOT"
+
+# With any user config file
+nextflow run main.nf -profile slurm,conda -c my_cluster.config --samplesheet samplesheet.csv --outdir assembly_result_conda --conda_env_root "$PWD/conda/tool_envs"
+
+# Without an extra config file
+nextflow run main.nf -profile slurm,conda --samplesheet samplesheet.csv --outdir assembly_result_conda --conda_env_root "$PWD/conda/tool_envs"
 ```
 
 ### Apptainer
@@ -114,52 +214,62 @@ export APPTAINER_CACHEDIR="$PWD/apptainer_cache"
 export APPTAINER_TMPDIR="$PWD/apptainer_tmp"
 export NXF_APPTAINER_CACHEDIR="$APPTAINER_CACHEDIR"
 
-nextflow run main.nf -profile slurm,apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result_apptainer
+# With any user config file
+nextflow run main.nf -profile slurm,apptainer -c my_cluster.config --samplesheet samplesheet.csv --outdir assembly_result_apptainer
+
+# Without an extra config file
+nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result_apptainer
 ```
 
 ### Docker
 
 ```bash
-nextflow run main.nf -profile slurm,docker -c custom_docker.config --samplesheet samplesheet.csv --outdir assembly_result_docker
+# With any user config file
+nextflow run main.nf -profile slurm,docker -c my_cluster.config --samplesheet samplesheet.csv --outdir assembly_result_docker
+
+# Without an extra config file
+nextflow run main.nf -profile slurm,docker --samplesheet samplesheet.csv --outdir assembly_result_docker
 ```
 
 
-# Minimal Run
+## Common runs
+
+The commands below use `-profile slurm,apptainer`. Replace this with `-profile slurm,conda`, `-profile slurm,docker`, or a local runtime profile as needed.
+
+### Minimal run
 ```bash
-nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result
-```
-## To skip QC and trimming
-```bash
-nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --skip_qc --skip_trimming
-```
-## To run only assembly and skip other functions
-```bash
-nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --assembly_only
-```
-## To skip specific assembler eg. SPAdes
-```bash
-nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --skip_spades
-```
-## To do Annotation and Repeats masking 
-```bash
-nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --busco_lineage aves_odb10 --augustus_species chicken --run_repeats true --dfam_parts 0,2
-```
-## To skip repeats and annotations
-```bash
-nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --skip_repeatmodeler, --skip_repeatmasker, --skip_busco, --skip_augustus
-```
-## If the task stopped resuming from the stage where it stopped
-```bash
-nextflow run main.nf -profile apptainer -c custom_apptainer.config --samplesheet samplesheet.csv --outdir assembly_result --assembly_only -resume
+nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result
 ```
 
-## Important workflow notes
-- Refer the following selection for Augustus species: https://github.com/GudaLab/GUDA/blob/main/docs/augustus_species.txt, Busco: https://github.com/GudaLab/GUDA/blob/main/docs/busco_lineages.txt and dfam https://www.dfam.org/releases/current/families/FamDB/README.txt for the proper species selection.
-- BUSCO lineage default is `diptera_odb10`.
-- Short-read assemblers now adapt to observed read length, so 36 bp, 50 bp, 75 bp, 150 bp, and similar short-read lengths are supported without hard-coded assumptions.
-- MultiQC sample naming is sample-centric instead of tool-centric for QC, QUAST, and BUSCO reporting.
-- The pipeline records software versions in `pipeline_info/` and writes a MultiQC-compatible `guda_mqc_versions.yml` so missing tools do not silently disappear from the report.
-- `--serial true` is the safe default for tight clusters; use `--serial false` for broader parallelism.
+### Skip QC and trimming
+```bash
+nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result --skip_qc --skip_trimming
+```
+
+### Run only assembly and skip downstream steps
+```bash
+nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result --assembly_only
+```
+
+### Skip a specific assembler, for example SPAdes
+```bash
+nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result --skip_spades
+```
+
+### Run annotation and repeat masking
+```bash
+nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result --busco_lineage aves_odb10 --augustus_species chicken --run_repeats true --dfam_parts 0,2
+```
+
+### Skip repeats and annotation
+```bash
+nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result --skip_repeatmodeler --skip_repeatmasker --skip_busco --skip_augustus
+```
+
+### Resume a stopped run
+```bash
+nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result --assembly_only -resume
+```
 
 ## Important extra-argument parameters
 
@@ -238,6 +348,9 @@ The following tables are synchronized with `nextflow.config` defaults in this pa
 | `--run_id` | `null` |
 | `--slurm_queue` | `null` |
 | `--slurm_extra` | `null` |
+| `--use_slurm_allocation` | `false` |
+| `--slurm_allocation_cpus` | Slurm allocation CPUs, else `null` |
+| `--slurm_allocation_mem` | Slurm allocation memory, else `null` |
 | `--max_cpus_per_node` | `64` |
 | `--max_mem_per_node` | `'250 GB'` |
 | `--slurm_cancel_on_exit` | `false` |
@@ -247,12 +360,15 @@ The following tables are synchronized with `nextflow.config` defaults in this pa
 | `--max_memory` | `'1000 GB'` |
 | `--max_cpus` | `80` |
 | `--max_time` | `'700h'` |
-| `--retry_add_cpus` | `15` |
+| `--retry_add_cpus` | `16` |
 | `--retry_add_mem` | `'64 GB'` |
 | `--serial` | `true` |
 | `--conda_cache` | `null` |
 | `--conda_env_root` | `"${launchDir}/conda/tool_envs"` |
 | `--bootstrap_runtime_assets` | `true` |
+
+`--slurm_allocation_cpus` and `--slurm_allocation_mem` are detected from Slurm environment variables, but they are only applied when `--use_slurm_allocation true` is set.
+
 ### Input and samplesheet
 
 | Parameter | Default |
@@ -292,12 +408,15 @@ The following tables are synchronized with `nextflow.config` defaults in this pa
 | `--assembly_stats_cpus` | `1` |
 | `--assembly_stats_mem` | `'4 GB'` |
 | `--assembly_stats_time` | `'2h'` |
+| `--record_params_cpus` | `1` |
+| `--record_params_mem` | `'1 GB'` |
+| `--record_params_time` | `'1h'` |
 ### Short-read assemblers
 
 | Parameter | Default |
 |---|---|
 | `--spades_cpus` | `24` |
-| `--spades_mem` | `'120 GB'` |
+| `--spades_mem` | `'250 GB'` |
 | `--spades_time` | `'167h'` |
 | `--soapdenovo2_cpus` | `24` |
 | `--soapdenovo2_mem` | `'120 GB'` |

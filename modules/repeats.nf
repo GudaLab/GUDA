@@ -4,10 +4,28 @@ import nextflow.util.Duration
 import nextflow.util.MemoryUnit
 
 // Local scaling helpers for this module (additive retry scaling; no doubling)
+def useSlurmAllocationResources() {
+  return params.use_slurm_allocation != null && params.use_slurm_allocation.toString().toBoolean()
+}
+
+def slurmAllocationCpus() {
+  return params.slurm_allocation_cpus ? (params.slurm_allocation_cpus as int) : null
+}
+
+def slurmAllocationMem() {
+  return params.slurm_allocation_mem ? MemoryUnit.of(params.slurm_allocation_mem.toString()) : null
+}
+
 def scaleCpus(int base, int attempt) {
+  if( useSlurmAllocationResources() ) {
+    def allocationCpus = slurmAllocationCpus()
+    if( allocationCpus ) {
+      return allocationCpus
+    }
+  }
   def maxC = (params.max_cpus ?: base) as int
   def perNode = params.max_cpus_per_node ? (params.max_cpus_per_node as int) : null
-  def addC = (params.retry_add_cpus ?: 15) as int
+  def addC = (params.retry_add_cpus ?: 16) as int
   def inc = Math.max((attempt ?: 1) - 1, 0)
   def scaled = base + (addC * inc)
   def capped = Math.min(scaled, maxC)
@@ -16,6 +34,12 @@ def scaleCpus(int base, int attempt) {
 }
 
 def scaleMem(def base, int attempt) {
+  if( useSlurmAllocationResources() ) {
+    def allocationMem = slurmAllocationMem()
+    if( allocationMem ) {
+      return allocationMem
+    }
+  }
   def m = (base instanceof MemoryUnit) ? base : MemoryUnit.of(base.toString())
   def addM = params.retry_add_mem ?: '64 GB'
   def inc = Math.max((attempt ?: 1) - 1, 0)
@@ -156,9 +180,8 @@ process DFAM_SETUP {
 
 process REPEATMODELER2 {
   tag { "${genome_name}:${assembler}:repeatmodeler" }
-  // Optionally run locally (no separate sbatch) when Nextflow itself runs inside an allocation.
-  // Default is to submit to SLURM like other processes.
-  executor ( (params.repeatmodeler_local ?: false) ? 'local' : 'slurm' )
+  // Follows the selected global executor. In no-config sbatch mode this runs inside
+  // the current allocation; with a user config, that config can override executor.
   publishDir path: { "${params.outdir}/RepeatModeler_result/${genome_name}/${assembler}" }, mode: 'copy', overwrite: true, failOnError: false
 
   // Retry with increasing resources (scaleCpus/scaleMem depend on task.attempt)
@@ -315,4 +338,3 @@ process REPEATMASKER_SOFTMASK {
   cp "repeatmasker_out/${IN_BN}.masked" masked.fa
   '''
 }
-
