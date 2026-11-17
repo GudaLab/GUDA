@@ -1,5 +1,4 @@
 #!/usr/bin/env nextflow
-nextflow.enable.dsl = 2
 
 /*
 GUDA - Genome Unified De novo Assembly & Annotation
@@ -10,7 +9,7 @@ Features
   - NanoPlot QC BEFORE trimming  -> QC/before_trimming/
   - Long-read trimming: all long reads -> chopper -> QC/after_trimming/trimmed_fastq/
   - NanoPlot QC AFTER trimming   -> QC/after_trimming/
-  - Assemblers: Flye, Raven, Shasta, NextDenovo, Canu (skippable)
+  - Assemblers: Flye, Raven, Shasta, NextDenovo, wtdbg2 (skippable)
   - BUSCO per assembly (optional)
   - Augustus prediction + gffread extraction per assembly
   - QUAST per genome (runs after all assemblies for that genome complete; optional reference)
@@ -25,22 +24,13 @@ Notes
   - If a task fails, it is retried with additive resource scaling (default +15 CPUs / +64 GB RAM per retry), capped by params.max_*.
 */
 
-import groovy.json.JsonOutput
-import nextflow.util.Duration
-import nextflow.util.MemoryUnit
-
-// Output directories
-def OUTDIR = file(params.outdir)
-OUTDIR.mkdirs()
-def INFO_DIR = file("${params.outdir}/pipeline_info")
-INFO_DIR.mkdirs()
 
 // Optional: set --run_id (and/or use `-name`) if you want a stable identifier for logs/job cleanup.
 // NOTE: We do NOT auto-generate run IDs here, because changing params between runs can reduce Nextflow cache reuse.
 
 // A helper to create a clean sample/read id from a FASTQ filename.
 // For .fastq.gz files, Nextflow baseName becomes '*.fastq' (it strips only .gz), so we strip .fastq/.fq too.
-def READ_ID = { f ->
+def readId(f) {
   def bn = f.baseName.toString()
   return bn.replaceAll(/(\.fastq|\.fq)$/,'')
 }
@@ -50,6 +40,11 @@ def READ_ID = { f ->
 //////////////////////////////
 // Helpers
 //////////////////////////////
+
+// Accept both config booleans and explicit CLI values such as --skip_qc false.
+def enabled(value) {
+  return value != null && value.toString().trim().toBoolean()
+}
 
 def die(msg) {
   log.error(msg)
@@ -62,22 +57,9 @@ def requireLocalCommand(String cmdName, String errMsg) {
     p.waitFor()
     if( p.exitValue() != 0 ) die(errMsg)
   }
-  catch(Exception e) {
+  catch(Exception _e) {
     die(errMsg)
   }
-}
-
-def selectedProfiles = ((workflow.profile ?: '') as String)
-  .split(',')
-  .collect { it.trim() }
-  .findAll { it }
-
-def runtimeProfiles = selectedProfiles.findAll { it in ['apptainer', 'conda', 'docker'] }
-if( runtimeProfiles.isEmpty() ) {
-  log.warn "No runtime profile was selected. Please provide one of: -profile apptainer, -profile conda, or -profile docker (combine with slurm if needed)."
-}
-if( selectedProfiles.contains('apptainer') ) {
-  requireLocalCommand('apptainer', "Apptainer profile requested, but 'apptainer' was not found on this system. Please rerun with one of: -profile slurm,apptainer | -profile slurm,conda | -profile slurm,docker")
 }
 
 // NOTE: Nextflow `-resume` only works when reusing the same `workDir`.
@@ -92,20 +74,9 @@ def slurmAllocationCpus() {
 }
 
 def slurmAllocationMem() {
-  return params.slurm_allocation_mem ? MemoryUnit.of(params.slurm_allocation_mem.toString()) : null
+  return params.slurm_allocation_mem ? nextflow.util.MemoryUnit.of(params.slurm_allocation_mem.toString()) : null
 }
 
-if( useSlurmAllocationResources() && selectedProfiles.contains('slurm') ) {
-  def allocCpus = slurmAllocationCpus()
-  def allocMem = slurmAllocationMem()
-  if( allocCpus || allocMem ) {
-    log.info "Using SLURM allocation for process resources: cpus=${allocCpus ?: 'configured defaults'}, memory=${allocMem ?: 'configured defaults'}"
-    log.info "Running process tasks inside the current SLURM allocation; no nested sbatch jobs will be submitted."
-  }
-  else {
-    log.warn "No SLURM allocation CPU/RAM environment variables were detected; using configured process resource defaults."
-  }
-}
 
 def scaleCpus(int base, int attempt) {
   if( useSlurmAllocationResources() ) {
@@ -133,23 +104,23 @@ def scaleMem(def base, int attempt) {
       return allocationMem
     }
   }
-  def m = (base instanceof MemoryUnit) ? base : MemoryUnit.of(base.toString())
+  def m = (base instanceof nextflow.util.MemoryUnit) ? base : nextflow.util.MemoryUnit.of(base.toString())
   // attempt is 1-based. On each retry, add a fixed increment (avoid doubling requests).
   def addM = params.retry_add_mem ?: '64 GB'
   def inc = Math.max((attempt ?: 1) - 1, 0)
-  def scaled = m + (MemoryUnit.of(addM.toString()) * inc)
-  def maxM = params.max_memory ? MemoryUnit.of(params.max_memory.toString()) : scaled
+  def scaled = m + (nextflow.util.MemoryUnit.of(addM.toString()) * inc)
+  def maxM = params.max_memory ? nextflow.util.MemoryUnit.of(params.max_memory.toString()) : scaled
   def capped = (scaled < maxM) ? scaled : maxM
   if( params.max_mem_per_node ) {
-    def perNodeM = MemoryUnit.of(params.max_mem_per_node.toString())
+    def perNodeM = nextflow.util.MemoryUnit.of(params.max_mem_per_node.toString())
     capped = (capped < perNodeM) ? capped : perNodeM
   }
   return capped
 }
 
-def scaleTime(def base, int attempt) {
+def scaleTime(def base, int _attempt) {
   // Do NOT scale time on retries; keep the base time.
-  return (base instanceof Duration) ? base : Duration.of(base.toString())
+  return (base instanceof nextflow.util.Duration) ? base : nextflow.util.Duration.of(base.toString())
 }
 
 //////////////////////////////
@@ -201,8 +172,23 @@ PATTERNS = [
 def expand(p: str) -> str:
     return os.path.expandvars(os.path.expanduser(p))
 
-with open(ss, newline='') as f:
-    reader = csv.DictReader(f)
+def clean_lines(path):
+    keep = []
+    with open(path, newline='') as fh:
+        for line in fh:
+            stripped = line.strip().lstrip('\ufeff').strip()
+            if not stripped or stripped.startswith('#'):
+                continue
+            keep.append(line)
+    return keep
+
+csv_lines = clean_lines(ss)
+if not csv_lines:
+    print(f"ERROR: samplesheet looks empty (no non-comment rows): {ss}", file=sys.stderr)
+    sys.exit(1)
+
+if True:
+    reader = csv.DictReader(csv_lines)
     if reader.fieldnames is None:
         print(f"ERROR: samplesheet looks empty: {ss}", file=sys.stderr)
         sys.exit(1)
@@ -318,7 +304,7 @@ PY
 
 process NANOPLOT_QC
  {
-  tag { "${stage}:${genome_name}:${READ_ID(fastq)}" }
+  tag { "${stage}:${genome_name}:${readId(fastq)}" }
 
   // Publish NanoPlot results into a per-run folder.
   // Notes:
@@ -326,7 +312,7 @@ process NANOPLOT_QC
   //  - overwrite=false avoids deleting any pre-existing output directory.
   publishDir path: { "${params.outdir}/QC/${stage}/${genome_name}/NanoPlot" },
     mode: 'copy', overwrite: false, failOnError: false,
-    saveAs: { filename -> filename == 'nanoplot' ? "${READ_ID(fastq)}" : null }
+    saveAs: { filename -> filename == 'nanoplot' ? "${readId(fastq)}" : null }
 
   errorStrategy { task.attempt < 3 ? 'retry' : 'terminate' }
   maxRetries 2
@@ -335,8 +321,8 @@ process NANOPLOT_QC
   memory { scaleMem(params.nanoplot_mem ?: '24 GB', task.attempt) }
   time   { scaleTime(params.nanoplot_time ?: '8h', task.attempt) }
 
-  conda "${params.conda_env_root}/nanoplot-1.46.2"
-  container "${params.container_nanoplot ?: 'docker://quay.io/biocontainers/nanoplot:1.46.2--pyhdfd78af_0'}"
+  conda "${params.conda_env_root}/nanoplot-1.48.0-pyhdfd78af_1"
+  container "${params.container_nanoplot ?: 'docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1'}"
 
   input:
   tuple val(stage), val(genome_name), path(fastq), val(genome_size)
@@ -358,7 +344,7 @@ process NANOPLOT_QC
     --threads !{task.cpus} \
     --N50 \
     --huge \
-    --plots hex dot \
+    --plots dot \
     --loglength \
     --prefix "${MQC_PREFIX}" \
     !{params.nanoplot_args ?: ""} \
@@ -374,12 +360,12 @@ process NANOPLOT_QC
  * we define a second identical process with a different name.
  */
 process NANOPLOT_QC_after_trimming {
-  tag { "${stage}:${genome_name}:${READ_ID(fastq)}" }
+  tag { "${stage}:${genome_name}:${readId(fastq)}" }
 
   // Publish NanoPlot results into a per-run folder.
   publishDir path: { "${params.outdir}/QC/${stage}/${genome_name}/NanoPlot" },
     mode: 'copy', overwrite: false, failOnError: false,
-    saveAs: { filename -> filename == 'nanoplot' ? "${READ_ID(fastq)}" : null }
+    saveAs: { filename -> filename == 'nanoplot' ? "${readId(fastq)}" : null }
 
   errorStrategy { task.attempt < 3 ? 'retry' : 'terminate' }
   maxRetries 2
@@ -388,8 +374,8 @@ process NANOPLOT_QC_after_trimming {
   memory { scaleMem(params.nanoplot_mem ?: '24 GB', task.attempt) }
   time   { scaleTime(params.nanoplot_time ?: '8h', task.attempt) }
 
-  conda "${params.conda_env_root}/nanoplot-1.46.2"
-  container "${params.container_nanoplot ?: 'docker://quay.io/biocontainers/nanoplot:1.46.2--pyhdfd78af_0'}"
+  conda "${params.conda_env_root}/nanoplot-1.48.0-pyhdfd78af_1"
+  container "${params.container_nanoplot ?: 'docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1'}"
 
   input:
   tuple val(stage), val(genome_name), path(fastq), val(genome_size)
@@ -411,7 +397,7 @@ process NANOPLOT_QC_after_trimming {
     --threads !{task.cpus} \
     --N50 \
     --huge \
-    --plots hex dot \
+    --plots dot \
     --loglength \
     --prefix "${MQC_PREFIX}" \
     !{params.nanoplot_args ?: ""} \
@@ -422,11 +408,11 @@ process NANOPLOT_QC_after_trimming {
 
 
 process FASTQC_QC {
-  tag { "${stage}:${genome_name}:${READ_ID(reads[0])}" }
+  tag { "${stage}:${genome_name}:${readId(reads[0])}" }
 
   publishDir path: { "${params.outdir}/QC/${stage}/${genome_name}/FastQC" },
     mode: 'copy', overwrite: false, failOnError: false,
-    saveAs: { fn -> fn == 'fastqc_out' ? "${READ_ID(reads[0])}" : null }
+    saveAs: { fn -> fn == 'fastqc_out' ? "${readId(reads[0])}" : null }
 
   errorStrategy { task.attempt < 3 ? 'retry' : 'terminate' }
   maxRetries 2
@@ -435,8 +421,8 @@ process FASTQC_QC {
   memory { scaleMem(params.fastqc_mem ?: '24 GB', task.attempt) }
   time   { scaleTime(params.fastqc_time ?: '24h', task.attempt) }
 
-  conda "${params.conda_env_root}/fastqc-0.12.1"
-  container "${params.container_fastqc ?: 'docker://quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0'}"
+  conda "${params.conda_env_root}/fastqc-0.13.0-hdfd78af_0"
+  container "${params.container_fastqc ?: 'docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0'}"
 
   input:
   tuple val(stage), val(genome_name), path(reads, arity: '1..2'), val(genome_size)
@@ -449,7 +435,7 @@ process FASTQC_QC {
   '''
   set -euo pipefail
   mkdir -p fastqc_out
-  fastqc !{params.fastqc_args ?: ""} -t !{task.cpus} -o fastqc_out !{reads}
+  fastqc !{params.fastqc_args ?: ""} -t !{task.cpus} --outdir fastqc_out !{reads}
 
   for fq in !{reads}; do
     rid=$(basename "$fq")
@@ -471,11 +457,11 @@ process FASTQC_QC {
  * second identical process with a different name.
  */
 process FASTQC_QC_AFTER {
-  tag { "${stage}:${genome_name}:${READ_ID(reads[0])}" }
+  tag { "${stage}:${genome_name}:${readId(reads[0])}" }
 
   publishDir path: { "${params.outdir}/QC/${stage}/${genome_name}/FastQC" },
     mode: 'copy', overwrite: false, failOnError: false,
-    saveAs: { fn -> fn == 'fastqc_out' ? "${READ_ID(reads[0])}" : null }
+    saveAs: { fn -> fn == 'fastqc_out' ? "${readId(reads[0])}" : null }
 
   errorStrategy { task.attempt < 3 ? 'retry' : 'terminate' }
   maxRetries 2
@@ -484,8 +470,8 @@ process FASTQC_QC_AFTER {
   memory { scaleMem(params.fastqc_mem ?: '24 GB', task.attempt) }
   time   { scaleTime(params.fastqc_time ?: '24h', task.attempt) }
 
-  conda "${params.conda_env_root}/fastqc-0.12.1"
-  container "${params.container_fastqc ?: 'docker://quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0'}"
+  conda "${params.conda_env_root}/fastqc-0.13.0-hdfd78af_0"
+  container "${params.container_fastqc ?: 'docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0'}"
 
   input:
   tuple val(stage), val(genome_name), path(reads, arity: '1..2'), val(genome_size)
@@ -498,7 +484,7 @@ process FASTQC_QC_AFTER {
   '''
   set -euo pipefail
   mkdir -p fastqc_out
-  fastqc !{params.fastqc_args ?: ""} -t !{task.cpus} -o fastqc_out !{reads}
+  fastqc !{params.fastqc_args ?: ""} -t !{task.cpus} --outdir fastqc_out !{reads}
 
   for fq in !{reads}; do
     rid=$(basename "$fq")
@@ -516,10 +502,10 @@ process FASTQC_QC_AFTER {
 
 
 process FASTP_TRIM {
-  tag { "${genome_name}:${READ_ID(reads[0])}" }
+  tag { "${genome_name}:${readId(reads[0])}" }
   // Save trimmed reads and trimming reports into separate folders for clarity.
-  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimmed_fastq/${READ_ID(reads[0])}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'trimmed_R*.fastq.gz'
-  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimming_report/${READ_ID(reads[0])}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'fastp.*'
+  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimmed_fastq/${readId(reads[0])}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'trimmed_R*.fastq.gz'
+  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimming_report/${readId(reads[0])}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'fastp.*'
 
   errorStrategy { task.attempt < 3 ? 'retry' : 'terminate' }
   maxRetries 2
@@ -528,8 +514,8 @@ process FASTP_TRIM {
   memory { scaleMem(params.fastp_mem ?: '32 GB', task.attempt) }
   time   { scaleTime(params.fastp_time ?: '24h', task.attempt) }
 
-  conda "${params.conda_env_root}/fastp-1.1.0"
-  container "${params.container_fastp ?: 'docker://quay.io/biocontainers/fastp:1.1.0--heae3180_0'}"
+  conda "${params.conda_env_root}/fastp-1.4.0-h43da1c4_0"
+  container "${params.container_fastp ?: 'docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0'}"
 
   input:
   tuple val(genome_name), path(reads, arity: '1..2'), val(genome_size)
@@ -582,7 +568,8 @@ process MERGE_SHORT_READS {
   time   { scaleTime(params.prepare_reads_time ?: '1h', task.attempt) }
 
   input:
-  tuple val(genome_name), path(r1_list), path(r2_list, arity: '0..*'), val(genome_size)
+  // fastp emits the same basenames for every lane; isolate each staged input.
+  tuple val(genome_name), path(r1_list, stageAs: 'r1??/*'), path(r2_list, arity: '0..*', stageAs: 'r2??/*'), val(genome_size)
 
   output:
   tuple val(genome_name), path('merged_R*.fastq.gz', arity: '1..2'), val(genome_size), emit: merged
@@ -616,8 +603,8 @@ process SPADES {
   memory { scaleMem(params.spades_mem ?: '250 GB', task.attempt) }
   time   { scaleTime(params.spades_time ?: '167h', task.attempt) }
 
-  conda "${params.conda_env_root}/spades-4.2.0"
-  container "${params.container_spades ?: 'docker://quay.io/biocontainers/spades:4.2.0--h8d6e82b_2'}"
+  conda "${params.conda_env_root}/spades-4.3.0-hde4eca7_2"
+  container "${params.container_spades ?: 'docker://quay.io/biocontainers/spades:4.3.0--hde4eca7_2'}"
 
   input:
   tuple val(genome_name), path(reads, arity: '1..2'), val(genome_size)
@@ -783,8 +770,8 @@ process ABYSS {
   memory { scaleMem(params.abyss_mem ?: '120 GB', task.attempt) }
   time   { scaleTime(params.abyss_time ?: '167h', task.attempt) }
 
-  conda "${params.conda_env_root}/abyss-2.3.10"
-  container "${params.container_abyss ?: 'docker://quay.io/biocontainers/abyss:2.3.10--hf316886_2'}"
+  conda "${params.conda_env_root}/abyss-2.3.10-h4a2768f_3"
+  container "${params.container_abyss ?: 'docker://quay.io/biocontainers/abyss:2.3.10--h4a2768f_3'}"
 
   input:
   tuple val(genome_name), path(reads, arity: '1..2'), val(genome_size)
@@ -863,8 +850,8 @@ process MASURCA {
   memory { scaleMem(params.masurca_mem ?: '120 GB', task.attempt) }
   time   { scaleTime(params.masurca_time ?: '167h', task.attempt) }
 
-  conda "${params.conda_env_root}/masurca-4.1.4"
-  container "${params.container_masurca ?: 'docker://quay.io/biocontainers/masurca:4.1.4--h6b3f7d6_0'}"
+  conda "${params.conda_env_root}/masurca-4.1.4-ha5bb246_2"
+  container "${params.container_masurca ?: 'docker://quay.io/biocontainers/masurca:4.1.4--ha5bb246_2'}"
 
   input:
   tuple val(genome_name), path(reads, arity: '2'), val(genome_size)
@@ -949,11 +936,11 @@ process VELVET {
 
 
 process CHOPPER_TRIM {
-  tag { "${genome_name}:${READ_ID(fastq)}" }
+  tag { "${genome_name}:${readId(fastq)}" }
   // Save trimmed reads and trimming reports into separate folders for clarity.
-  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimmed_fastq/${READ_ID(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'trimmed_*.fastq.gz'
-  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimming_report/${READ_ID(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'chopper.*'
-  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimming_report/${READ_ID(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'chopper.command.log'
+  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimmed_fastq/${readId(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'trimmed_*.fastq.gz'
+  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimming_report/${readId(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'chopper.*'
+  publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimming_report/${readId(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'chopper.command.log'
 
   errorStrategy { task.attempt < 3 ? 'retry' : 'terminate' }
   maxRetries 2
@@ -962,9 +949,9 @@ process CHOPPER_TRIM {
   memory { scaleMem(params.chopper_mem ?: '32 GB', task.attempt) }
   time   { scaleTime(params.chopper_time ?: '24h', task.attempt) }
 
-  conda "${params.conda_env_root}/chopper-0.9.0"
+  conda "${params.conda_env_root}/chopper-0.15.0-h7f49ad2_0"
   // Default to chopper 0.9.0 (not the older 0.12.0 image requested to be avoided).
-  container "${params.container_chopper ?: 'docker://quay.io/biocontainers/chopper:0.9.0--hdcf5f25_1'}"
+  container "${params.container_chopper ?: 'docker://quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0'}"
 
   input:
   tuple val(genome_name), path(fastq), val(genome_size)
@@ -1010,8 +997,15 @@ process CHOPPER_TRIM {
     cat "${IN}" | chopper -t !{task.cpus} -q "${MINQ}" -l "${MINL}" ${EXTRA} 2> chopper.stderr.log | gzip -c > "${OUT}"
   fi
 
-  if [[ -f .command.log ]]; then
-    cp .command.log chopper.command.log || true
+  # With process.scratch enabled the task runs in node-local scratch, while
+  # .command.log lives in the shared task work dir - so a bare `.command.log`
+  # here never resolves and the published file was always 0 bytes.
+  CMD_LOG=".command.log"
+  if [[ ! -f "$CMD_LOG" && -n "${NXF_TASK_WORKDIR:-}" ]]; then
+    CMD_LOG="${NXF_TASK_WORKDIR}/.command.log"
+  fi
+  if [[ -f "$CMD_LOG" ]]; then
+    cp "$CMD_LOG" chopper.command.log 2>/dev/null || : > chopper.command.log
   else
     : > chopper.command.log
   fi
@@ -1020,10 +1014,10 @@ process CHOPPER_TRIM {
 
 // Legacy process retained for backwards compatibility. The workflow now trims all long reads with chopper.
 // process PORECHOP_TRIM {
-//   tag { "${genome_name}:${READ_ID(fastq)}" }
+//   tag { "${genome_name}:${readId(fastq)}" }
   // Save trimmed reads and trimming reports into separate folders for clarity.
-//   publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimmed_fastq/${READ_ID(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'trimmed_*.fastq.gz'
-//   publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimming_report/${READ_ID(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'porechop.stderr.log'
+//   publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimmed_fastq/${readId(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'trimmed_*.fastq.gz'
+//   publishDir path: { "${params.outdir}/QC/after_trimming/${genome_name}/trimming_report/${readId(fastq)}" }, mode: 'copy', overwrite: false, failOnError: false, pattern: 'porechop.stderr.log'
 
 //   errorStrategy { task.attempt < 3 ? 'retry' : 'terminate' }
 //   maxRetries 2
@@ -1229,7 +1223,7 @@ process FLYE {
   memory { scaleMem(params.flye_mem ?: '120 GB', task.attempt) }
   time   { scaleTime(params.flye_time ?: '167h', task.attempt) }
 
-  conda "${params.conda_env_root}/flye-2.9.6"
+  conda "${params.conda_env_root}/flye-2.9.6-py313h7fbb527_1"
   container "${params.container_flye ?: null}"
 
   input:
@@ -1366,7 +1360,7 @@ process NEXTDENOVO {
   memory { scaleMem(params.nextdenovo_mem ?: '120 GB', task.attempt) }
   time   { scaleTime(params.nextdenovo_time ?: '167h', task.attempt) }
 
-  conda "${params.conda_env_root}/nextdenovo-2.5.2"
+  conda "${params.conda_env_root}/nextdenovo-2.5.2-py311hc29ee83_7"
   container "${params.container_nextdenovo ?: null}"
 
   input:
@@ -1409,50 +1403,95 @@ process NEXTDENOVO {
 }
 
 
-process CANU {
-  tag { "${genome_name}:canu" }
-  publishDir path: { "${params.outdir}/Assembly/${genome_name}/canu" }, mode: 'copy', overwrite: true, failOnError: false
+process WTDBG2 {
+  tag { "${genome_name}:wtdbg2" }
+  publishDir path: { "${params.outdir}/Assembly/${genome_name}/wtdbg2" }, mode: 'copy', overwrite: true, failOnError: false
 
   errorStrategy { task.attempt < 3 ? 'retry' : 'terminate' }
   maxRetries 2
 
-  cpus   { scaleCpus((params.canu_cpus ?: 24) as int, task.attempt) }
-  memory { scaleMem(params.canu_mem ?: '120 GB', task.attempt) }
-  time   { scaleTime(params.canu_time ?: '167h', task.attempt) }
+  cpus   { scaleCpus((params.wtdbg2_cpus ?: 24) as int, task.attempt) }
+  memory { scaleMem(params.wtdbg2_mem ?: '120 GB', task.attempt) }
+  time   { scaleTime(params.wtdbg2_time ?: '48h', task.attempt) }
 
-  conda "${params.conda_env_root}/canu-2.3"
-  container "${params.container_canu ?: null}"
+  conda "${params.conda_env_root}/wtdbg2-2.5"
+  container "${params.container_wtdbg2 ?: null}"
 
   input:
   tuple val(genome_name), path(reads, arity: '1..*'), val(genome_size)
 
   output:
-  tuple val(genome_name), val('canu'), path('assembly.fasta'), emit: assembly
+  tuple val(genome_name), val('wtdbg2'), path('assembly.fasta'), emit: assembly
 
   shell:
   '''
   set -euo pipefail
-  mkdir -p canu_out
+  mkdir -p wtdbg2_out
 
   READS=( !{reads} )
 
-  # Pick the correct Canu read-technology flag (heuristic).
+  # Pick the wtdbg2 sequencing-technology preset (same name/path heuristic the
+  # FLYE process uses).
+  #   -x ont : Oxford Nanopore
+  #   -x sq  : PacBio Sequel (CLR)      -x rs : PacBio RS II (CLR)
+  #   -x ccs : PacBio HiFi / CCS
   NAME_LC=$(echo "!{genome_name}" | tr '[:upper:]' '[:lower:]')
   FIRST_READ="${READS[0]:-}"
   PATH_LC=$(echo "$FIRST_READ" | tr '[:upper:]' '[:lower:]')
 
-  TECH_FLAG="-nanopore-raw"
+  PRESET="ont"
   if [[ "$NAME_LC" == *pacbio* || "$NAME_LC" == *smrt* || "$PATH_LC" == *pacbio* || "$PATH_LC" == *smrt* ]]; then
-    TECH_FLAG="-pacbio-raw"
+    PRESET="sq"
+  fi
+  if [[ "$NAME_LC" == *rsii* || "$NAME_LC" == *rs2* || "$PATH_LC" == *rsii* || "$PATH_LC" == *rs2* ]]; then
+    PRESET="rs"
   fi
   if [[ "$NAME_LC" == *hifi* || "$NAME_LC" == *ccs* || "$PATH_LC" == *hifi* || "$PATH_LC" == *ccs* ]]; then
-    TECH_FLAG="-pacbio-hifi"
+    PRESET="ccs"
+  fi
+  echo "[wtdbg2] preset=${PRESET} genome_size=!{genome_size} threads=!{task.cpus}" >&2
+
+  # wtdbg2 takes one -i per input FASTQ.
+  IN_ARGS=()
+  for r in "${READS[@]}"; do IN_ARGS+=( -i "$r" ); done
+
+  # Stage 1: fuzzy de Bruijn graph -> contig layout
+  wtdbg2 -x "${PRESET}" -g "!{genome_size}" -t !{task.cpus} "${IN_ARGS[@]}" -fo wtdbg2_out/sample !{params.wtdbg2_args ?: ""}
+
+  [[ -s wtdbg2_out/sample.ctg.lay.gz ]] || { echo "wtdbg2 layout not produced" >&2; ls -lh wtdbg2_out || true; exit 3; }
+
+  # Stage 2: consensus over the layout (this is the step that emits bases)
+  wtpoa-cns -t !{task.cpus} -i wtdbg2_out/sample.ctg.lay.gz -fo wtdbg2_out/sample.raw.fa
+
+  [[ -s wtdbg2_out/sample.raw.fa ]] || { echo "wtpoa-cns consensus not produced" >&2; ls -lh wtdbg2_out || true; exit 3; }
+
+  # Stage 3 (optional, --wtdbg2_polish true): one round of read-to-assembly
+  # polishing. Needs minimap2 + samtools, which are in the conda env but NOT in
+  # the wtdbg biocontainer, so this self-skips rather than failing the run.
+  FINAL="wtdbg2_out/sample.raw.fa"
+  if [[ "!{params.wtdbg2_polish}" == "true" ]]; then
+    if command -v minimap2 >/dev/null 2>&1 && command -v samtools >/dev/null 2>&1; then
+      case "${PRESET}" in
+        ont) MM_PRESET="map-ont" ;;
+        ccs) MM_PRESET="map-hifi" ;;
+        *)   MM_PRESET="map-pb" ;;
+      esac
+      minimap2 -t !{task.cpus} -ax "${MM_PRESET}" -r2k wtdbg2_out/sample.raw.fa "${READS[@]}" \
+        | samtools sort -@ 4 -o wtdbg2_out/sample.bam -
+      samtools view -F 0x900 wtdbg2_out/sample.bam \
+        | wtpoa-cns -t !{task.cpus} -d wtdbg2_out/sample.raw.fa -i - -fo wtdbg2_out/sample.cns.fa
+      if [[ -s wtdbg2_out/sample.cns.fa ]]; then
+        FINAL="wtdbg2_out/sample.cns.fa"
+      else
+        echo "[wtdbg2] polish produced no output; keeping raw consensus" >&2
+      fi
+    else
+      echo "[wtdbg2] wtdbg2_polish=true but minimap2/samtools not on PATH; keeping raw consensus" >&2
+    fi
   fi
 
-  canu     -p sample -d canu_out     genomeSize="!{genome_size}"     useGrid=false     batThreads=!{task.cpus}     minReadLength=1000     minOverlapLength=500     !{ (params.canu_args != null && params.canu_args.toString().trim()) ? params.canu_args : "stopOnLowCoverage=8 minInputCoverage=2" }     ${TECH_FLAG} "${READS[@]}"
-
-  [[ -s canu_out/sample.contigs.fasta ]] || { echo "Canu contigs not found" >&2; ls -lh canu_out || true; exit 3; }
-  cp canu_out/sample.contigs.fasta assembly.fasta
+  cp "${FINAL}" assembly.fasta
+  [[ -s assembly.fasta ]] || { echo "wtdbg2 assembly.fasta is empty" >&2; exit 3; }
   '''
 }
 
@@ -1474,7 +1513,7 @@ process BUSCO_PREFETCH {
   memory { scaleMem(params.busco_mem ?: '64 GB', task.attempt) }
   time   { scaleTime(params.busco_time ?: '72h', task.attempt) }
 
-  conda "${params.conda_env_root}/busco-6.0.0"
+  conda "${params.conda_env_root}/busco-6.1.0-pyhdfd78af_2"
   container "${params.container_busco ?: null}"
 
   input:
@@ -1513,7 +1552,7 @@ process BUSCO_ASSEMBLY {
   memory { scaleMem(params.busco_mem ?: '64 GB', task.attempt) }
   time   { scaleTime(params.busco_time ?: '72h', task.attempt) }
 
-  conda "${params.conda_env_root}/busco-6.0.0"
+  conda "${params.conda_env_root}/busco-6.1.0-pyhdfd78af_2"
   container "${params.container_busco ?: null}"
 
   input:
@@ -1552,7 +1591,7 @@ process BUSCO_ASSEMBLY_MASKED {
   memory { scaleMem(params.busco_mem ?: '64 GB', task.attempt) }
   time   { scaleTime(params.busco_time ?: '72h', task.attempt) }
 
-  conda "${params.conda_env_root}/busco-6.0.0"
+  conda "${params.conda_env_root}/busco-6.1.0-pyhdfd78af_2"
   container "${params.container_busco ?: null}"
 
   input:
@@ -1592,7 +1631,7 @@ process AUGUSTUS_PREDICT_STAGE {
   memory { scaleMem(params.augustus_mem ?: '64 GB', task.attempt) }
   time   { scaleTime(params.augustus_time ?: '84h', task.attempt) }
 
-  conda "${params.conda_env_root}/augustus-3.5.0"
+  conda "${params.conda_env_root}/augustus-3.5.0-pl5321h5653ebf_10"
   container "${params.container_augustus ?: null}"
 
   input:
@@ -1655,7 +1694,7 @@ process AUGUSTUS_PREDICT_STAGE_after_masked {
   memory { scaleMem(params.augustus_mem ?: '64 GB', task.attempt) }
   time   { scaleTime(params.augustus_time ?: '84h', task.attempt) }
 
-  conda "${params.conda_env_root}/augustus-3.5.0"
+  conda "${params.conda_env_root}/augustus-3.5.0-pl5321h5653ebf_10"
   container "${params.container_augustus ?: null}"
 
   input:
@@ -1716,7 +1755,7 @@ process GFFREAD_EXTRACT_STAGE {
   memory { scaleMem(params.gffread_mem ?: '16 GB', task.attempt) }
   time   { scaleTime(params.gffread_time ?: '8h', task.attempt) }
 
-  conda "${params.conda_env_root}/gffread-0.12.7"
+  conda "${params.conda_env_root}/gffread-0.12.9-hf426362_0"
   container "${params.container_gffread ?: null}"
 
   input:
@@ -1751,7 +1790,7 @@ process GFFREAD_EXTRACT_STAGE_after_masked {
   memory { scaleMem(params.gffread_mem ?: '16 GB', task.attempt) }
   time   { scaleTime(params.gffread_time ?: '8h', task.attempt) }
 
-  conda "${params.conda_env_root}/gffread-0.12.7"
+  conda "${params.conda_env_root}/gffread-0.12.9-hf426362_0"
   container "${params.container_gffread ?: null}"
 
   input:
@@ -1790,14 +1829,15 @@ process QUAST_BEFORE_COMBINE_NOREF {
   container "${params.container_quast ?: 'docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2'}"
 
   input:
-  tuple val(genome_name), val(assemblies_list)
+  tuple val(genome_name), val(assembler_names), path(assembly_files, stageAs: 'assembly??.fasta')
 
   output:
   tuple val(genome_name), path('quast_out'), emit: outdir
 
   script:
-  def labels = assemblies_list.collect{ "${genome_name}__before_masking__${it[0]}" }.join(",")
-  def files  = assemblies_list.collect{ '"' + it[1] + '"' }.join(' ')
+  def labels = assembler_names.collect { name -> "${genome_name}__before_masking__${name}" }.join(",")
+  // Declare FASTAs as path inputs so containers/scratch receive every assembly.
+  def files = [assembly_files].flatten().collect { fasta -> '"' + fasta + '"' }.join(' ')
   """
   set -euo pipefail
   mkdir -p quast_out
@@ -1827,14 +1867,15 @@ process QUAST_BEFORE_COMBINE_REF {
   container "${params.container_quast ?: 'docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2'}"
 
   input:
-  tuple val(genome_name), val(assemblies_list), path(quast_ref)
+  tuple val(genome_name), val(assembler_names), path(assembly_files, stageAs: 'assembly??.fasta'), path(quast_ref)
 
   output:
   tuple val(genome_name), path('quast_out'), emit: outdir
 
   script:
-  def labels = assemblies_list.collect{ "${genome_name}__before_masking__${it[0]}" }.join(",")
-  def files  = assemblies_list.collect{ '"' + it[1] + '"' }.join(' ')
+  def labels = assembler_names.collect { name -> "${genome_name}__before_masking__${name}" }.join(",")
+  // Declare FASTAs as path inputs so containers/scratch receive every assembly.
+  def files = [assembly_files].flatten().collect { fasta -> '"' + fasta + '"' }.join(' ')
   """
   set -euo pipefail
   mkdir -p quast_out
@@ -1866,14 +1907,15 @@ process QUAST_AFTER_COMBINE_NOREF {
   container "${params.container_quast ?: 'docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2'}"
 
   input:
-  tuple val(genome_name), val(assemblies_list)
+  tuple val(genome_name), val(assembler_names), path(assembly_files, stageAs: 'assembly??.fasta')
 
   output:
   tuple val(genome_name), path('quast_out'), emit: outdir
 
   script:
-  def labels = assemblies_list.collect{ "${genome_name}__after_masking__${it[0]}" }.join(",")
-  def files  = assemblies_list.collect{ '"' + it[1] + '"' }.join(' ')
+  def labels = assembler_names.collect { name -> "${genome_name}__after_masking__${name}" }.join(",")
+  // Declare FASTAs as path inputs so containers/scratch receive every assembly.
+  def files = [assembly_files].flatten().collect { fasta -> '"' + fasta + '"' }.join(' ')
   """
   set -euo pipefail
   mkdir -p quast_out
@@ -1903,14 +1945,15 @@ process QUAST_AFTER_COMBINE_REF {
   container "${params.container_quast ?: 'docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2'}"
 
   input:
-  tuple val(genome_name), val(assemblies_list), path(quast_ref)
+  tuple val(genome_name), val(assembler_names), path(assembly_files, stageAs: 'assembly??.fasta'), path(quast_ref)
 
   output:
   tuple val(genome_name), path('quast_out'), emit: outdir
 
   script:
-  def labels = assemblies_list.collect{ "${genome_name}__after_masking__${it[0]}" }.join(",")
-  def files  = assemblies_list.collect{ '"' + it[1] + '"' }.join(' ')
+  def labels = assembler_names.collect { name -> "${genome_name}__after_masking__${name}" }.join(",")
+  // Declare FASTAs as path inputs so containers/scratch receive every assembly.
+  def files = [assembly_files].flatten().collect { fasta -> '"' + fasta + '"' }.join(' ')
   """
   set -euo pipefail
   mkdir -p quast_out
@@ -2052,7 +2095,7 @@ process MULTIQC {
   memory { scaleMem(params.multiqc_mem ?: '32 GB', task.attempt) }
   time   { scaleTime(params.multiqc_time ?: '16h', task.attempt) }
 
-  conda "${params.conda_env_root}/multiqc-1.33"
+  conda "${params.conda_env_root}/multiqc-1.35-pyhdfd78af_2"
   container "${params.container_multiqc ?: null}"
 
   input:
@@ -2087,9 +2130,145 @@ process MULTIQC {
 
 workflow {
 
+  workflow.onComplete = {
+    try {
+      def out1 = new java.io.File(params.outdir.toString())
+      def infoDir1 = new java.io.File(out1, 'pipeline_info')
+      infoDir1.mkdirs()
+
+      def traceFile = new java.io.File(infoDir1, 'trace.txt')
+      def summaryTsv = new java.io.File(infoDir1, 'process_time_summary.tsv')
+      if( traceFile.exists() ) {
+        def header
+        def rows = []
+        traceFile.eachLine { line, idx ->
+          if( idx == 1 ) { header = line.split('\t') as List; return }
+          if( idx <= 1 ) return
+          def parts = line.split('\t', -1)
+          if( header && parts.size() == header.size() ) {
+            def m = [:]
+            header.eachWithIndex { h,i -> m[h] = parts[i] }
+            rows << m
+          }
+        }
+        def byProc = rows.groupBy{ row -> row.name }
+        summaryTsv.text = "process\tcount\tsucceeded\tfailed\ttotal_realtime_ms\n"
+        byProc.each { k, vals ->
+          def total = 0L
+          def ok = 0
+          def fail = 0
+          vals.each { v ->
+            def rt = (v.realtime ?: '0ms').toString()
+            total += (rt && rt != '-') ? nextflow.util.Duration.of(rt).toMillis() : 0L
+            if( (v.status ?: '').toString() in ['COMPLETED', 'CACHED'] ) ok += 1
+            else fail += 1
+          }
+          summaryTsv << "${k}\t${vals.size()}\t${ok}\t${fail}\t${total}\n"
+        }
+      }
+
+      def nxfLog = new java.io.File(workflow.launchDir as String, '.nextflow.log')
+      def dlTsv  = new java.io.File(infoDir1, 'download_events.tsv')
+      dlTsv.text = "timestamp\ttype\tdetail\n"
+      if( nxfLog.exists() ) {
+        nxfLog.eachLine { ln ->
+          if( ln.contains('CondaCache - Creating env using conda:') ) {
+            dlTsv << "${ln.substring(0, Math.min(24, ln.size())).trim()}\tconda_env_create\t${ln.trim()}\n"
+          }
+          if( ln.contains('apptainer pull') || ln.contains('singularity pull') ) {
+            dlTsv << "${ln.substring(0, Math.min(24, ln.size())).trim()}\tcontainer_pull\t${ln.trim()}\n"
+          }
+        }
+      }
+
+      def summaryTxt = new java.io.File(infoDir1, 'pipeline_info_summary.txt')
+      summaryTxt.text = """GUDA pipeline info\n\nRun name   : ${workflow.runName}\nSession ID : ${workflow.sessionId}\nProfiles   : ${workflow.profile}\nOutdir     : ${params.outdir}\nWorkdir    : ${workflow.workDir}\n\nFiles:\n  - trace.txt (per-task resources + timing)\n  - timeline.html (workflow timeline)\n  - report.html (resource report)\n  - process_time_summary.tsv (aggregated realtime per process)\n  - download_events.tsv (conda/container download events parsed from .nextflow.log)\n"""
+    }
+    catch(Exception e) {
+      log.warn "pipeline_info generation failed: ${e.message}"
+    }
+  }
+
+  // Best-effort cleanup: when the workflow errors out (including submission errors), cancel any SLURM jobs
+  // from this run_id that might still be pending/running.
+  // NOTE: If the Nextflow *driver* is killed with SIGKILL, no cleanup hook can run.
+  // In that case, manually cancel jobs using the job-name prefix (see nextflow.config: process.clusterOptions).
+  workflow.onError = {
+    if( !(enabled(params.slurm_cancel_on_exit)) ) return
+    try {
+      // Nextflow submits every task with `#SBATCH -D <task work dir>`, so this run's
+      // child jobs are exactly the ones whose working directory sits under workDir.
+      // That identifies them without needing --run_id or the `slurm` profile's job
+      // naming, and it never matches another run or the driver job itself.
+      def wd = workflow.workDir?.toString()
+      if( !wd ) return
+      def user = System.getenv('USER') ?: ''
+      if( !user ) return
+      def self = System.getenv('SLURM_JOB_ID') ?: '0'
+      def cmd = "squeue -h -u ${user} -o '%i %Z' | awk -v d='${wd}/' -v self='${self}' '(\$1 != self) && (index(\$2, d) == 1) {print \$1}' | xargs -r scancel"
+      log.warn "GUDA: cancelling SLURM jobs under workDir '${wd}'"
+      def p = ['/bin/bash','-lc', cmd].execute()
+      p.waitFor()
+    }
+    catch(Exception e) {
+      log.warn "GUDA: SLURM cleanup failed: ${e.message}"
+    }
+  }
+
+
+  def selectedProfiles = ((workflow.profile ?: '') as String)
+    .split(',')
+    .collect { name -> name.trim() }
+    .findAll { value -> value }
+
+  def runtimeProfiles = selectedProfiles.findAll { name -> name in ['apptainer', 'conda', 'docker'] }
+  if( runtimeProfiles.isEmpty() ) {
+    log.warn "No runtime profile was selected. Please provide one of: -profile apptainer, -profile conda, or -profile docker (combine with slurm if needed)."
+  }
+  if( selectedProfiles.contains('apptainer') ) {
+    requireLocalCommand('apptainer', "Apptainer profile requested, but 'apptainer' was not found on this system. Please rerun with one of: -profile slurm,apptainer | -profile slurm,conda | -profile slurm,docker")
+  }
+
+  if( useSlurmAllocationResources() && selectedProfiles.contains('slurm') ) {
+    def allocCpus = slurmAllocationCpus()
+    def allocMem = slurmAllocationMem()
+    if( allocCpus || allocMem ) {
+      log.info "Using SLURM allocation for process resources: cpus=${allocCpus ?: 'configured defaults'}, memory=${allocMem ?: 'configured defaults'}"
+      log.info "Running process tasks inside the current SLURM allocation; no nested sbatch jobs will be submitted."
+    }
+    else {
+      log.warn "No SLURM allocation CPU/RAM environment variables were detected; using configured process resource defaults."
+    }
+  }
+
+  // CLI booleans arrive as strings with the strict parser. Convert before branching.
+  def flags = [
+    assembly_only: enabled(params.assembly_only),
+    skip_raveen: enabled(params.skip_raveen),
+    skip_raven: enabled(params.skip_raven),
+    skip_flye: enabled(params.skip_flye),
+    skip_shasta: enabled(params.skip_shasta),
+    skip_nextdenovo: enabled(params.skip_nextdenovo),
+    skip_wtdbg2: enabled(params.skip_wtdbg2),
+    skip_spades: enabled(params.skip_spades),
+    skip_abyss: enabled(params.skip_abyss),
+    skip_soapdenovo2: enabled(params.skip_soapdenovo2),
+    skip_masurca: enabled(params.skip_masurca),
+    skip_velvet: enabled(params.skip_velvet),
+    skip_busco: enabled(params.skip_busco),
+    skip_augustus: enabled(params.skip_augustus),
+    run_repeats: enabled(params.run_repeats),
+    skip_repeatmodeler: enabled(params.skip_repeatmodeler),
+    skip_repeatmasker: enabled(params.skip_repeatmasker),
+    skip_multiqc: enabled(params.skip_multiqc),
+    skip_qc: enabled(params.skip_qc),
+    skip_trimming: enabled(params.skip_trimming)
+  ]
+
+
   // Alias flag support
-  if( params.skip_raveen && !params.skip_raven ) {
-    params.skip_raven = true
+  if( flags.skip_raveen && !flags.skip_raven ) {
+    flags.skip_raven = true
   }
 
   if( !params.samplesheet ) {
@@ -2097,26 +2276,26 @@ workflow {
   }
 
   // Convenience switch: assembly + QUAST only
-  if( params.assembly_only as boolean ) {
-    params.skip_busco = true
-    params.skip_augustus = true
-    params.run_repeats = false
-    params.skip_repeatmodeler = true
-    params.skip_repeatmasker = true
-    params.skip_multiqc = true
-    params.skip_qc = true
-    params.skip_trimming = true
+  if( flags.assembly_only ) {
+    flags.skip_busco = true
+    flags.skip_augustus = true
+    flags.run_repeats = false
+    flags.skip_repeatmodeler = true
+    flags.skip_repeatmasker = true
+    flags.skip_multiqc = true
+    flags.skip_qc = true
+    flags.skip_trimming = true
   }
 
   // Create pipeline_info early
-  def out0 = new File(params.outdir.toString())
-  def infoDir0 = new File(out0, 'pipeline_info')
+  def out0 = new java.io.File(params.outdir.toString())
+  def infoDir0 = new java.io.File(out0, 'pipeline_info')
   infoDir0.mkdirs()
-  new File(infoDir0, 'session_id.txt').text = "${workflow.sessionId}\n"
-  new File(infoDir0, 'run_name.txt').text   = "${workflow.runName}\n"
-  new File(infoDir0, 'command_line.txt').text = "${workflow.commandLine}\n"
-  new File(infoDir0, 'profiles.txt').text     = "${workflow.profile}\n"
-  new File(infoDir0, 'config_files.txt').text = (workflow.configFiles ?: []).join('\n') + '\n'
+  new java.io.File(infoDir0, 'session_id.txt').text = "${workflow.sessionId}\n"
+  new java.io.File(infoDir0, 'run_name.txt').text   = "${workflow.runName}\n"
+  new java.io.File(infoDir0, 'command_line.txt').text = "${workflow.commandLine}\n"
+  new java.io.File(infoDir0, 'profiles.txt').text     = "${workflow.profile}\n"
+  new java.io.File(infoDir0, 'config_files.txt').text = (workflow.configFiles ?: []).join('\n') + '\n'
 
   log.info ""
   log.info "GUDA run summary"
@@ -2126,13 +2305,13 @@ workflow {
   log.info "  Work dir      : ${workflow.workDir}"
   log.info "  Out dir       : ${params.outdir}"
   log.info "  Samplesheet   : ${params.samplesheet}"
-  log.info "  Assembly only : ${params.assembly_only ? 'YES' : 'NO'}"
-  log.info "  QC            : ${params.skip_qc ? 'SKIPPED' : 'ON'}"
-  log.info "  Trimming      : ${params.skip_trimming ? 'SKIPPED' : 'ON'}"
-  log.info "  BUSCO lineage : ${params.skip_busco ? 'SKIPPED' : params.busco_lineage}"
-  log.info "  Augustus      : ${params.skip_augustus ? 'SKIPPED' : params.augustus_species}"
-  log.info "  Repeats       : ${params.run_repeats ? 'ON' : 'OFF'} (skip_repeatmodeler=${params.skip_repeatmodeler}, skip_repeatmasker=${params.skip_repeatmasker})"
-  log.info "  MultiQC       : ${params.skip_multiqc ? 'SKIPPED' : 'ON'}"
+  log.info "  Assembly only : ${flags.assembly_only ? 'YES' : 'NO'}"
+  log.info "  QC            : ${flags.skip_qc ? 'SKIPPED' : 'ON'}"
+  log.info "  Trimming      : ${flags.skip_trimming ? 'SKIPPED' : 'ON'}"
+  log.info "  BUSCO lineage : ${flags.skip_busco ? 'SKIPPED' : params.busco_lineage}"
+  log.info "  Augustus      : ${flags.skip_augustus ? 'SKIPPED' : params.augustus_species}"
+  log.info "  Repeats       : ${flags.run_repeats ? 'ON' : 'OFF'} (skip_repeatmodeler=${flags.skip_repeatmodeler}, skip_repeatmasker=${flags.skip_repeatmasker})"
+  log.info "  MultiQC       : ${flags.skip_multiqc ? 'SKIPPED' : 'ON'}"
   log.info ""
 
   def ss_file = file(params.samplesheet, checkIfExists: true)
@@ -2141,11 +2320,11 @@ workflow {
   def genome_expected = [:].withDefault { 0 }
   def genome_read_type = [:]
   try {
-    def lines = ss_file.text.readLines().findAll { it && it.trim() && !it.trim().startsWith('#') }
+    def lines = ss_file.text.readLines().findAll { line -> line && line.trim() && !line.trim().startsWith('#') }
     if( lines.size() >= 2 ) {
-      def header = lines[0].split(',')*.trim()
-      def idxG  = header.findIndexOf{ it=='genome_name' }
-      def idxRT = header.findIndexOf{ it=='read_type' }
+      def header = lines[0].split(',').collect { name -> name.trim() }
+      def idxG  = header.findIndexOf{ name -> name=='genome_name' }
+      def idxRT = header.findIndexOf{ name -> name=='read_type' }
       if( idxG >= 0 && idxRT >= 0 ) {
         lines.drop(1).each { ln ->
           def cols = ln.split(',', -1)
@@ -2168,25 +2347,48 @@ workflow {
     log.warn "Could not precompute per-genome counts/read_type from samplesheet; reason: ${e.message}"
   }
 
+  // RepeatClassifier needs FamDB even when downstream repeat masking is skipped.
+  def do_repeats = (flags.run_repeats)
+  def do_repeatmodeler = do_repeats && !(flags.skip_repeatmodeler)
+  def do_masking = do_repeats && !(flags.skip_repeatmasker)
+  if( do_masking && !do_repeatmodeler ) {
+    error "RepeatMasker requires RepeatModeler output. Please set --skip_repeatmodeler false (or disable masking with --skip_repeatmasker true)."
+  }
+
+  def dfam_parts_list = (params.dfam_parts ?: '0').toString().split(/[, \t]+/).findAll{ value -> value }.unique().sort()
+  def dfam_parts_clean = dfam_parts_list.join(',')
+  if( do_repeatmodeler ) {
+    if( params.dfam_release != 'Dfam_4.0' || params.dfam_prefix != 'dfam40' ) {
+      error "RepeatModeler 2.0.9 classification requires --dfam_release Dfam_4.0 --dfam_prefix dfam40. Remove old Dfam_3.9 / dfam39_full overrides from your config or Slurm environment."
+    }
+    if( dfam_parts_clean != '0' ) {
+      error "Invalid --dfam_parts '${params.dfam_parts}'. Use --dfam_parts 0 for the Dfam 4.0 root plus curated consensus data; remove old partition lists such as 0,1 or 0,2 from your config or Slurm environment."
+    }
+  }
+  log.info "DFAM parts requested: ${dfam_parts_clean}"
+
+  // Check repeat configuration before submitting any input-check or analysis task.
   // Validate inputs and write checked samplesheet
   def checked = CHECK_INPUTS(ss_file)
   def checked_samplesheet_ch = checked.checked_samplesheet
 
-  // Repeat workflow flags
-  def do_repeats = (params.run_repeats as boolean)
-  def do_masking = do_repeats && !(params.skip_repeatmasker as boolean)
-
-  def dfam_parts_list = (params.dfam_parts ?: '0').toString().split(/[, \t]+/).findAll{ it }.collect{ it as int }.unique().sort()
-  def dfam_parts_clean = dfam_parts_list.join(',')
-  log.info "DFAM parts requested: ${dfam_parts_clean}"
-
   def dfam_setup
-  if( do_masking ) {
-    dfam_setup = DFAM_SETUP(params.dfam_release, params.dfam_prefix, dfam_parts_clean)
+  if( do_repeatmodeler ) {
+    def famdb_data = []
+    if( params.famdb_data_dir ) {
+      famdb_data = file(params.famdb_data_dir, checkIfExists: true)
+      if( !(famdb_data instanceof java.nio.file.Path) || !famdb_data.isDirectory() ) {
+        error "--famdb_data_dir must identify one existing directory containing FamDB H5 data files."
+      }
+    }
+    dfam_setup = DFAM_SETUP(
+      params.dfam_release, params.dfam_prefix, dfam_parts_clean, famdb_data,
+      file("${projectDir}/bin/guda_prepare_famdb.py", checkIfExists: true)
+    )
   }
 
   // Parse checked samplesheet
-  checked_samplesheet_ch
+  def samples_all_ch = checked_samplesheet_ch
     .splitCsv(header:true)
     .map { row ->
       def g  = row.genome_name?.toString()
@@ -2202,28 +2404,27 @@ workflow {
       def fq2 = (f2 && f2.trim()) ? file(f2, checkIfExists:true) : null
       tuple(g, rt, fq1, fq2, gs)
     }
-    .set { samples_all_ch }
 
-  def samples_long_ch  = samples_all_ch.filter{ g,rt,f1,f2,gs -> rt == 'long' }.map{ g,rt,f1,f2,gs -> tuple(g, f1, gs) }
-  def samples_short_ch = samples_all_ch.filter{ g,rt,f1,f2,gs -> rt == 'short' }.map{ g,rt,f1,f2,gs -> tuple(g, (f2 ? [f1, f2] : [f1]), gs) }
+  def samples_long_ch  = samples_all_ch.filter{ _g,rt,_f1,_f2,_gs -> rt == 'long' }.map{ g,_rt,f1,_f2,gs -> tuple(g, f1, gs) }
+  def samples_short_ch = samples_all_ch.filter{ _g,rt,_f1,_f2,_gs -> rt == 'short' }.map{ g,_rt,f1,f2,gs -> tuple(g, (f2 ? [f1, f2] : [f1]), gs) }
 
   // Determine enabled assemblers per read type
   def long_enabled = []
-  if( !params.skip_flye )       long_enabled << 'flye'
-  if( !params.skip_raven )      long_enabled << 'raven'
-  if( !params.skip_shasta )     long_enabled << 'shasta'
-  if( !params.skip_nextdenovo ) long_enabled << 'nextdenovo'
-  if( !params.skip_canu )       long_enabled << 'canu'
+  if( !flags.skip_flye )       long_enabled << 'flye'
+  if( !flags.skip_raven )      long_enabled << 'raven'
+  if( !flags.skip_shasta )     long_enabled << 'shasta'
+  if( !flags.skip_nextdenovo ) long_enabled << 'nextdenovo'
+  if( !flags.skip_wtdbg2 )     long_enabled << 'wtdbg2'
 
   def short_enabled = []
-  if( !params.skip_spades )      short_enabled << 'spades'
-  if( !params.skip_abyss )       short_enabled << 'abyss'
-  if( !params.skip_soapdenovo2 ) short_enabled << 'soapdenovo2'
-  if( !params.skip_masurca )     short_enabled << 'masurca'
-  if( !params.skip_velvet )      short_enabled << 'velvet'
+  if( !flags.skip_spades )      short_enabled << 'spades'
+  if( !flags.skip_abyss )       short_enabled << 'abyss'
+  if( !flags.skip_soapdenovo2 ) short_enabled << 'soapdenovo2'
+  if( !flags.skip_masurca )     short_enabled << 'masurca'
+  if( !flags.skip_velvet )      short_enabled << 'velvet'
 
-  def has_long  = genome_read_type.values().any{ it == 'long' }
-  def has_short = genome_read_type.values().any{ it == 'short' }
+  def has_long  = genome_read_type.values().any{ read_type -> read_type == 'long' }
+  def has_short = genome_read_type.values().any{ read_type -> read_type == 'short' }
 
   if( has_long && long_enabled.size() == 0 ) {
     die('ERROR: All long-read assemblers are skipped, but the samplesheet contains read_type=long samples.')
@@ -2240,73 +2441,59 @@ workflow {
   // ------------------------
   // QC / trimming
   // ------------------------
-  def qc_before_long_done_ch = Channel.value(true)
-  def trimming_long_done_ch  = Channel.value(true)
-  def qc_after_long_done_ch  = Channel.value(true)
+  def qc_before_long_done_ch = channel.value(true)
+  def trimming_long_done_ch  = channel.value(true)
+  def qc_after_long_done_ch  = channel.value(true)
 
-  def qc_before_short_done_ch = Channel.value(true)
-  def trimming_short_done_ch  = Channel.value(true)
-  def qc_after_short_done_ch  = Channel.value(true)
+  def qc_before_short_done_ch = channel.value(true)
+  def trimming_short_done_ch  = channel.value(true)
+  def qc_after_short_done_ch  = channel.value(true)
 
-  // LONG READS
-  def reads_for_assembly_long_ch = Channel.empty()
+  // LONG READS: each process is invoked once, regardless of the skip flags.
+  def reads_for_assembly_long_ch = channel.empty()
   if( has_long ) {
-    if( params.skip_trimming as boolean ) {
-      if( params.skip_qc as boolean ) {
-        reads_for_assembly_long_ch = samples_long_ch
-      } else {
-        def qc_before = NANOPLOT_QC( samples_long_ch.map { g,fq,gs -> tuple('before_trimming', g, fq, gs) } )
-        qc_before_long_done_ch = qc_before.outdir.collect()
-        reads_for_assembly_long_ch = qc_before.passthrough.map { stage,g,fq,gs -> tuple(g,fq,gs) }
-      }
-    } else {
-      // All long reads are trimmed with chopper. Trimming no longer depends on filename/path heuristics.
-      if( params.skip_qc as boolean ) {
-        def trimmed = CHOPPER_TRIM( samples_long_ch.map { g,fq,gs -> tuple(g, fq, gs) } )
-        trimming_long_done_ch = trimmed.trimmed.collect()
-        reads_for_assembly_long_ch = trimmed.trimmed.map { g,fq,gs -> tuple(g,fq,gs) }
-      } else {
-        def qc_before = NANOPLOT_QC( samples_long_ch.map { g,fq,gs -> tuple('before_trimming', g, fq, gs) } )
-        qc_before_long_done_ch = qc_before.outdir.collect()
-
-        def trimmed = CHOPPER_TRIM( qc_before.passthrough.map { stage,g,fq,gs -> tuple(g, fq, gs) } )
-        trimming_long_done_ch = trimmed.trimmed.collect()
-
-        def qc_after = NANOPLOT_QC_after_trimming( trimmed.trimmed.map { g,fq,gs -> tuple('after_trimming', g, fq, gs) } )
-        qc_after_long_done_ch = qc_after.outdir.collect()
-
-        reads_for_assembly_long_ch = qc_after.passthrough.map { stage,g,fq,gs -> tuple(g,fq,gs) }
+    reads_for_assembly_long_ch = samples_long_ch
+    if( !flags.skip_qc ) {
+      def qc_before_long = NANOPLOT_QC(
+        reads_for_assembly_long_ch.map { g,fq,gs -> tuple('before_trimming', g, fq, gs) }
+      )
+      qc_before_long_done_ch = qc_before_long.outdir.collect()
+      reads_for_assembly_long_ch = qc_before_long.passthrough.map { _stage,g,fq,gs -> tuple(g,fq,gs) }
+    }
+    if( !flags.skip_trimming ) {
+      def trimmed_long = CHOPPER_TRIM(reads_for_assembly_long_ch)
+      trimming_long_done_ch = trimmed_long.trimmed.collect()
+      reads_for_assembly_long_ch = trimmed_long.trimmed
+      if( !flags.skip_qc ) {
+        def qc_after_long = NANOPLOT_QC_after_trimming(
+          reads_for_assembly_long_ch.map { g,fq,gs -> tuple('after_trimming', g, fq, gs) }
+        )
+        qc_after_long_done_ch = qc_after_long.outdir.collect()
+        reads_for_assembly_long_ch = qc_after_long.passthrough.map { _stage,g,fq,gs -> tuple(g,fq,gs) }
       }
     }
   }
 
-// SHORT READS
-  def reads_for_assembly_short_ch = Channel.empty()
+  // SHORT READS: the same single-call pattern supports every QC/trimming combination.
+  def reads_for_assembly_short_ch = channel.empty()
   if( has_short ) {
-    if( params.skip_trimming as boolean ) {
-      if( params.skip_qc as boolean ) {
-        reads_for_assembly_short_ch = samples_short_ch
-      } else {
-        def qc_before = FASTQC_QC( samples_short_ch.map { g,reads,gs -> tuple('before_trimming', g, reads, gs) } )
-        qc_before_short_done_ch = qc_before.outdir.collect()
-        reads_for_assembly_short_ch = samples_short_ch
-      }
-    } else {
-      if( params.skip_qc as boolean ) {
-        def trimmed = FASTP_TRIM( samples_short_ch.map { g,reads,gs -> tuple(g, reads, gs) } )
-        trimming_short_done_ch = trimmed.trimmed.collect()
-        reads_for_assembly_short_ch = trimmed.trimmed.map { g, r, gs -> tuple(g, (r instanceof List) ? r : [r], gs) }
-      } else {
-        def qc_before = FASTQC_QC( samples_short_ch.map { g,reads,gs -> tuple('before_trimming', g, reads, gs) } )
-        qc_before_short_done_ch = qc_before.outdir.collect()
-
-        def trimmed = FASTP_TRIM( qc_before.passthrough.map { stage,g,reads,gs -> tuple(g, reads, gs) } )
-        trimming_short_done_ch = trimmed.trimmed.collect()
-
-        def qc_after = FASTQC_QC_AFTER( trimmed.trimmed.map { g,reads,gs -> tuple('after_trimming', g, reads, gs) } )
-        qc_after_short_done_ch = qc_after.outdir.collect()
-
-        reads_for_assembly_short_ch = trimmed.trimmed.map { g, r, gs -> tuple(g, (r instanceof List) ? r : [r], gs) }
+    reads_for_assembly_short_ch = samples_short_ch
+    if( !flags.skip_qc ) {
+      def qc_before_short = FASTQC_QC(
+        reads_for_assembly_short_ch.map { g,reads,gs -> tuple('before_trimming', g, reads, gs) }
+      )
+      qc_before_short_done_ch = qc_before_short.outdir.collect()
+      reads_for_assembly_short_ch = qc_before_short.passthrough.map { _stage,g,reads,gs -> tuple(g,reads,gs) }
+    }
+    if( !flags.skip_trimming ) {
+      def trimmed_short = FASTP_TRIM(reads_for_assembly_short_ch)
+      trimming_short_done_ch = trimmed_short.trimmed.collect()
+      reads_for_assembly_short_ch = trimmed_short.trimmed.map { g,r,gs -> tuple(g, (r instanceof List) ? r : [r], gs) }
+      if( !flags.skip_qc ) {
+        def qc_after_short = FASTQC_QC_AFTER(
+          reads_for_assembly_short_ch.map { g,reads,gs -> tuple('after_trimming', g, reads, gs) }
+        )
+        qc_after_short_done_ch = qc_after_short.outdir.collect()
       }
     }
   }
@@ -2321,7 +2508,7 @@ workflow {
   // ------------------------
 
   // LONG: group reads and create reads_list/fofn
-  def asm_long_ch = Channel.empty()
+  def asm_long_ch = channel.empty()
   if( has_long ) {
     def genomes_long_ch = reads_for_assembly_long_ch
       .map { g, fq, gs ->
@@ -2331,7 +2518,7 @@ workflow {
       .groupTuple()
       .map { gk, fq_list, gs_list ->
         def g = (gk instanceof CharSequence) ? gk.toString() : (gk?.hasProperty('key') ? gk.key : gk)
-        def u = gs_list.findAll{ it }.unique()
+        def u = gs_list.findAll{ value -> value }.unique()
         if( u.size() != 1 ) error "genome_size must be identical for genome_name='${g}'. Found: ${u}"
         tuple(g, fq_list, u[0])
       }
@@ -2339,30 +2526,30 @@ workflow {
   // `path` inputs so Nextflow can stage/mount them. Therefore, we feed each assembler the read files directly
   // (instead of only a list of absolute host paths).
 
-  if( !params.skip_flye ) {
+  if( !flags.skip_flye ) {
     def flye_in = genomes_long_ch.map { g, fqs, gs -> tuple(g, fqs, gs) }
     asm_long_ch = asm_long_ch.mix( FLYE(flye_in).assembly )
   }
-  if( !params.skip_raven ) {
-    def raven_in = genomes_long_ch.map { g, fqs, gs -> tuple(g, fqs) }
+  if( !flags.skip_raven ) {
+    def raven_in = genomes_long_ch.map { g, fqs, _gs -> tuple(g, fqs) }
     asm_long_ch = asm_long_ch.mix( RAVEN(raven_in).assembly )
   }
-  if( !params.skip_shasta ) {
-    def shasta_in = genomes_long_ch.map { g, fqs, gs -> tuple(g, fqs) }
+  if( !flags.skip_shasta ) {
+    def shasta_in = genomes_long_ch.map { g, fqs, _gs -> tuple(g, fqs) }
     asm_long_ch = asm_long_ch.mix( SHASTA(shasta_in).assembly )
   }
-  if( !params.skip_nextdenovo ) {
+  if( !flags.skip_nextdenovo ) {
     def nd_in = genomes_long_ch.map { g, fqs, gs -> tuple(g, fqs, gs) }
     asm_long_ch = asm_long_ch.mix( NEXTDENOVO(nd_in).assembly )
   }
-  if( !params.skip_canu ) {
-    def canu_in = genomes_long_ch.map { g, fqs, gs -> tuple(g, fqs, gs) }
-    asm_long_ch = asm_long_ch.mix( CANU(canu_in).assembly )
+  if( !flags.skip_wtdbg2 ) {
+    def wtdbg2_in = genomes_long_ch.map { g, fqs, gs -> tuple(g, fqs, gs) }
+    asm_long_ch = asm_long_ch.mix( WTDBG2(wtdbg2_in).assembly )
   }
 }
 
 // SHORT: group lanes, merge, then assemble
-  def asm_short_ch = Channel.empty()
+  def asm_short_ch = channel.empty()
   if( has_short ) {
     def genomes_short_ch = reads_for_assembly_short_ch
       .map { g, reads, gs ->
@@ -2373,7 +2560,7 @@ workflow {
       .groupTuple()
       .map { gk, reads_lists, gs_list ->
         def g = (gk instanceof CharSequence) ? gk.toString() : (gk?.hasProperty('key') ? gk.key : gk)
-        def u = gs_list.findAll{ it }.unique()
+        def u = gs_list.findAll{ value -> value }.unique()
         if( u.size() != 1 ) error "genome_size must be identical for genome_name='${g}'. Found: ${u}"
 
         def r1s = []
@@ -2393,25 +2580,25 @@ workflow {
       tuple(g, files, gs)
     }
 
-    def paired_ch = merged_reads_ch.filter{ g, files, gs -> (files instanceof List) && files.size() == 2 }
+    def paired_ch = merged_reads_ch.filter{ _g, files, _gs -> (files instanceof List) && files.size() == 2 }
 
-    if( !params.skip_spades ) {
+    if( !flags.skip_spades ) {
       asm_short_ch = asm_short_ch.mix( SPADES(merged_reads_ch).assembly )
     }
 
-    if( !params.skip_soapdenovo2 ) {
+    if( !flags.skip_soapdenovo2 ) {
       asm_short_ch = asm_short_ch.mix( SOAPDENOVO2(merged_reads_ch).assembly )
     }
 
-    if( !params.skip_abyss ) {
+    if( !flags.skip_abyss ) {
       asm_short_ch = asm_short_ch.mix( ABYSS(merged_reads_ch).assembly )
     }
 
-    if( !params.skip_masurca ) {
+    if( !flags.skip_masurca ) {
       asm_short_ch = asm_short_ch.mix( MASURCA(paired_ch).assembly )
     }
 
-    if( !params.skip_velvet ) {
+    if( !flags.skip_velvet ) {
       asm_short_ch = asm_short_ch.mix( VELVET(merged_reads_ch).assembly )
     }
   }
@@ -2435,41 +2622,42 @@ workflow {
     .map { gk, pairs ->
       def g = (gk instanceof CharSequence) ? gk.toString() : (gk?.hasProperty('key') ? gk.key : gk)
       if( pairs.size() == 0 ) error "No assemblies produced for genome '${g}'"
-      def sorted = pairs.sort { it[0] as String }
+      def sorted = pairs.sort { pair -> pair[0] as String }
       tuple(g, sorted)
     }
 
   def quast_before
   if( params.quast_reference ) {
     def ref = file(params.quast_reference, checkIfExists: true)
-    def q_in = asm_list_ch.map { g, pairs -> tuple(g, pairs, ref) }
+    def q_in = asm_list_ch.map { g, pairs -> tuple(g, pairs.collect { pair -> pair[0] }, pairs.collect { pair -> pair[1] }, ref) }
     quast_before = QUAST_BEFORE_COMBINE_REF(q_in)
   } else {
-    quast_before = QUAST_BEFORE_COMBINE_NOREF(asm_list_ch)
+    def q_in = asm_list_ch.map { g, pairs -> tuple(g, pairs.collect { pair -> pair[0] }, pairs.collect { pair -> pair[1] }) }
+    quast_before = QUAST_BEFORE_COMBINE_NOREF(q_in)
   }
 
   // RepeatModeler2 (per assembly; optional)
-  def repeatmodeler_done_ch = Channel.value(true)
+  def repeatmodeler_done_ch = channel.value(true)
   def rm = null
-  if( do_repeats && !(params.skip_repeatmodeler as boolean) ) {
-    rm = REPEATMODELER2(asm_ch)
+  if( do_repeatmodeler ) {
+    rm = REPEATMODELER2(
+      asm_ch, dfam_setup.libdir, dfam_setup.done,
+      file("${projectDir}/bin/guda_repeatmodeler.py", checkIfExists: true)
+    )
     repeatmodeler_done_ch = rm.outdir.collect()
   }
 
   // RepeatMasker softmask (per assembly; optional)
-  def masked_asm_ch = Channel.empty()
-  def repeatmasker_done_ch = Channel.value(true)
+  def masked_asm_ch = channel.empty()
+  def repeatmasker_done_ch = channel.value(true)
   if( do_masking ) {
-    if( params.skip_repeatmodeler as boolean ) {
-      error "RepeatMasker requires RepeatModeler output. Please set --skip_repeatmodeler false (or disable masking with --skip_repeatmasker true)."
-    }
     if( rm == null ) {
       error "Internal error: RepeatModeler channel missing while masking is enabled."
     }
 
     def asm_keyed = asm_ch.map { g, a, fa -> tuple("${g}__${a}", g, a, fa) }
     def lib_keyed = rm.library.map { g, a, lib -> tuple("${g}__${a}", lib) }
-    def mask_in   = asm_keyed.join(lib_keyed).map { key, g, a, fa, lib -> tuple(g, a, fa, lib) }
+    def mask_in   = asm_keyed.join(lib_keyed).map { _key, g, a, fa, lib -> tuple(g, a, fa, lib) }
 
     def rmask = REPEATMASKER_SOFTMASK(
       mask_in,
@@ -2484,7 +2672,7 @@ workflow {
   }
 
   // QUAST after repeat masking
-  def quast_after_done_ch = Channel.value(true)
+  def quast_after_done_ch = channel.value(true)
   if( do_masking ) {
     def masked_pairs_ch = masked_asm_ch.map { g, a, fa ->
       def n = Math.max(1, (asm_expected[g] ?: 1) as int)
@@ -2493,25 +2681,26 @@ workflow {
     def masked_list_ch = masked_pairs_ch.groupTuple()
       .map { gk, pairs ->
         def g = (gk instanceof CharSequence) ? gk.toString() : (gk?.hasProperty('key') ? gk.key : gk)
-        tuple(g, pairs.sort { it[0] as String })
+        tuple(g, pairs.sort { pair -> pair[0] as String })
       }
 
     def quast_after
     if( params.quast_reference ) {
       def ref2 = file(params.quast_reference, checkIfExists: true)
-      def q2_in = masked_list_ch.map { g, pairs -> tuple(g, pairs, ref2) }
+      def q2_in = masked_list_ch.map { g, pairs -> tuple(g, pairs.collect { pair -> pair[0] }, pairs.collect { pair -> pair[1] }, ref2) }
       quast_after = QUAST_AFTER_COMBINE_REF(q2_in)
     } else {
-      quast_after = QUAST_AFTER_COMBINE_NOREF(masked_list_ch)
+      def q2_in = masked_list_ch.map { g, pairs -> tuple(g, pairs.collect { pair -> pair[0] }, pairs.collect { pair -> pair[1] }) }
+      quast_after = QUAST_AFTER_COMBINE_NOREF(q2_in)
     }
     quast_after_done_ch = quast_after.outdir.collect()
   }
 
   // BUSCO lineage prefetch (once per run)
   def busco_done_ch
-  def busco_masked_done_ch = Channel.value(true)
-  if( params.skip_busco ) {
-    busco_done_ch = Channel.value(true)
+  def busco_masked_done_ch = channel.value(true)
+  if( flags.skip_busco ) {
+    busco_done_ch = channel.value(true)
   } else {
     if( !params.busco_lineage ) error 'BUSCO enabled but --busco_lineage is empty'
     def prefetch = BUSCO_PREFETCH(params.busco_lineage)
@@ -2525,12 +2714,12 @@ workflow {
   }
 
   // Annotation (Augustus -> GFFread)
-  def ann_before_done_ch = Channel.value(true)
-  def ann_after_done_ch  = Channel.value(true)
-  def gff_clean_before_done_ch = Channel.value(true)
-  def gff_clean_after_done_ch  = Channel.value(true)
+  def ann_before_done_ch = channel.value(true)
+  def ann_after_done_ch  = channel.value(true)
+  def gff_clean_before_done_ch = channel.value(true)
+  def gff_clean_after_done_ch  = channel.value(true)
 
-  if( !params.skip_augustus ) {
+  if( !flags.skip_augustus ) {
     def aug_before = AUGUSTUS_PREDICT_STAGE( asm_ch.map { g, a, fa -> tuple('before_mask', g, a, fa) }, params.augustus_species )
     def gff_before = GFFREAD_EXTRACT_STAGE( aug_before.gff )
     ann_before_done_ch = gff_before.outdir.collect()
@@ -2545,7 +2734,7 @@ workflow {
   }
 
   // Record parameters
-  def params_json = JsonOutput.prettyPrint(JsonOutput.toJson(params))
+  def params_json = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(params + flags))
   def versions_map = [
     nextflow_version: workflow.nextflow.version,
     pipeline_revision: workflow.revision,
@@ -2556,7 +2745,7 @@ workflow {
       flye: params.container_flye,
       shasta: params.container_shasta,
       nextdenovo: params.container_nextdenovo,
-      canu: params.container_canu,
+      wtdbg2: params.container_wtdbg2,
       raven: params.container_raven,
       busco: params.container_busco,
       augustus: params.container_augustus,
@@ -2577,11 +2766,11 @@ workflow {
       repeatmasker: params.container_repeatmasker
     ]
   ]
-  def versions_json = JsonOutput.prettyPrint(JsonOutput.toJson(versions_map))
+  def versions_json = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(versions_map))
   def rec = RECORD_PARAMS(checked_samplesheet_ch, params_json, versions_json)
 
   // MultiQC must run last
-  if( !params.skip_multiqc ) {
+  if( !flags.skip_multiqc ) {
     def gate = qc_before_done_ch
       .combine(trimming_done_ch)
       .combine(qc_after_done_ch)
@@ -2608,85 +2797,4 @@ workflow {
   }
 
   // Pipeline info at end (best-effort)
-}
-
-workflow.onComplete {
-  try {
-    def out1 = new File(params.outdir.toString())
-    def infoDir1 = new File(out1, 'pipeline_info')
-    infoDir1.mkdirs()
-
-    def traceFile = new File(infoDir1, 'trace.txt')
-    def summaryTsv = new File(infoDir1, 'process_time_summary.tsv')
-    if( traceFile.exists() ) {
-      def header
-      def rows = []
-      traceFile.eachLine { line, idx ->
-        if( idx == 1 ) { header = line.split('\\t') as List; return }
-        if( idx <= 1 ) return
-        def parts = line.split('\\t', -1)
-        if( header && parts.size() == header.size() ) {
-          def m = [:]
-          header.eachWithIndex { h,i -> m[h] = parts[i] }
-          rows << m
-        }
-      }
-      def byProc = rows.groupBy{ it.name }
-      summaryTsv.text = "process\\tcount\\tsucceeded\\tfailed\\ttotal_realtime_ms\\n"
-      byProc.each { k, vals ->
-        def total = 0L
-        def ok = 0
-        def fail = 0
-        vals.each { v ->
-          def rt = (v.realtime ?: '0').toString().replaceAll(/[^0-9]/,'')
-          total += (rt ? rt as long : 0L)
-          if( (v.status ?: '').toString() == 'COMPLETED' ) ok++
-          else fail++
-        }
-        summaryTsv << "${k}\\t${vals.size()}\\t${ok}\\t${fail}\\t${total}\\n"
-      }
-    }
-
-    def nxfLog = new File(workflow.launchDir as String, '.nextflow.log')
-    def dlTsv  = new File(infoDir1, 'download_events.tsv')
-    dlTsv.text = "timestamp\\ttype\\tdetail\\n"
-    if( nxfLog.exists() ) {
-      nxfLog.eachLine { ln ->
-        if( ln.contains('CondaCache - Creating env using conda:') ) {
-          dlTsv << "${ln.substring(0, Math.min(24, ln.size())).trim()}\\tconda_env_create\\t${ln.trim()}\\n"
-        }
-        if( ln.contains('apptainer pull') || ln.contains('singularity pull') ) {
-          dlTsv << "${ln.substring(0, Math.min(24, ln.size())).trim()}\\tcontainer_pull\\t${ln.trim()}\\n"
-        }
-      }
-    }
-
-    def summaryTxt = new File(infoDir1, 'pipeline_info_summary.txt')
-    summaryTxt.text = """GUDA pipeline info\n\nRun name   : ${workflow.runName}\nSession ID : ${workflow.sessionId}\nProfiles   : ${workflow.profile}\nOutdir     : ${params.outdir}\nWorkdir    : ${workflow.workDir}\n\nFiles:\n  - trace.txt (per-task resources + timing)\n  - timeline.html (workflow timeline)\n  - report.html (resource report)\n  - process_time_summary.tsv (aggregated realtime per process)\n  - download_events.tsv (conda/container download events parsed from .nextflow.log)\n"""
-  }
-  catch(Exception e) {
-    log.warn "pipeline_info generation failed: ${e.message}"
-  }
-}
-
-// Best-effort cleanup: when the workflow errors out (including submission errors), cancel any SLURM jobs
-// from this run_id that might still be pending/running.
-// NOTE: If the Nextflow *driver* is killed with SIGKILL, no cleanup hook can run.
-// In that case, manually cancel jobs using the job-name prefix (see nextflow.config: process.clusterOptions).
-workflow.onError {
-  if( !(params.slurm_cancel_on_exit as boolean) ) return
-  try {
-    def ridRaw = params.run_id ? params.run_id.toString() : ''
-    if( !ridRaw ) return
-    def rid  = ridRaw.replaceAll(/[^A-Za-z0-9_\-]/,'_')
-    def user = System.getenv('USER') ?: ''
-    if( !user ) return
-    def cmd = "squeue -h -u ${user} -o '%A %j' | awk '\$2 ~ /^guda_${rid}_/' | awk '{print \$1}' | xargs -r scancel"
-    log.warn "GUDA: cancelling SLURM jobs for run_id='${rid}'"
-    def p = ['/bin/bash','-lc', cmd].execute()
-    p.waitFor()
-  }
-  catch(Exception e) {
-    log.warn "GUDA: SLURM cleanup failed: ${e.message}"
-  }
 }

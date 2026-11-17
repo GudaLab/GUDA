@@ -1,0 +1,24 @@
+{
+  "shell": [
+    "run_GUDA.slurm",
+    "docker_run.slurm",
+    "run_GUDA_conda.slurm",
+    "conda_run.slurm",
+    "run_GUDA_apptainer.slurm",
+    "apptainer_run.slurm",
+    "run_GUDA_docker.slurm",
+    "slurm/apptainer_run.slurm",
+    "bin/guda_resume_from_log.sh",
+    "bin/run_masurca.sh",
+    "bin/guda_cancel_jobs.sh",
+    "bin/prepare_runtime_assets.sh",
+    "example_slurm_files/apptainer/apptainer_run.slurm",
+    "example_slurm_files/conda/conda_run.slurm"
+  ],
+  "python": [
+    "bin/record_params.py",
+    "bin/make_samplesheet.py",
+    "bin/make_nextdenovo_cfg.py"
+  ],
+  "errors": []
+}

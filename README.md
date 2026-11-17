@@ -8,7 +8,7 @@ GUDA is a Nextflow DSL2 pipeline for de novo assembly, repeat masking, annotatio
 1. NanoPlot QC before trimming
 2. Long-read trimming/filtering with chopper
 3. NanoPlot QC after trimming
-4. Assembly with Flye, Raven, Shasta, NextDenovo, and Canu
+4. Assembly with Flye, Raven, Shasta, NextDenovo, and wtdbg2
 
 ### Short reads (`read_type=short`)
 1. FastQC before trimming
@@ -43,7 +43,8 @@ Use `-profile slurm,<runtime>` when each pipeline process should be submitted as
 
 The package is set up so existing runtime assets are reused instead of downloaded again:
 
-- **Conda**: each tool gets a named reusable environment under `--conda_env_root`, such as `fastqc-0.12.1`, `busco-6.0.0`, and `repeatmasker-4.2.2`.
+- **Conda**: each tool gets a named reusable environment under `--conda_env_root`, such as `fastqc-0.13.0-hdfd78af_0`, `busco-6.1.0-pyhdfd78af_2`, and `repeatmasker-4.2.4-pl5321hdfd78af_0`.
+- Exact version and build names for changed Conda packages are included in the environment directories, so a newer build does not silently reuse an older environment.
 - **Docker**: images are pulled only if `docker image inspect` does not already find them locally.
 - **Apptainer**: images are cached under `APPTAINER_CACHEDIR` / `NXF_APPTAINER_CACHEDIR`. GUDA warms that cache once and skips repeated warming on later runs.
 
@@ -56,13 +57,24 @@ Key runtime paths:
 
 
 ## Requirements
+- Target runtime: **Nextflow 26.10.4** with its default strict parser and **Apptainer 1.5.4**.
+- Java 17 or later for Nextflow, plus Python 3 on compute nodes for input checks and summary scripts.
 - Linux is recommended for full HPC assembly runs.
 - Practical large-genome runs commonly need about 56 to 72 CPUs and at least 250 GB RAM for the heaviest assemblers.
-- Smaller genomes or QC-only runs can use fewer resources, but long-read assembly, hybrid SPAdes, Canu, Flye, and repeat annotation often need more memory and time.
+- Smaller genomes or QC-only runs can use fewer resources, but long-read assembly, hybrid SPAdes, Flye, and repeat annotation often need more memory and time.
 
 ## Included Slurm launchers
 
-The package contains one generic Slurm launcher and compatibility wrappers:
+The package contains one generic Slurm launcher and compatibility wrappers. From the extracted pipeline directory, the recommended Apptainer entry point is:
+
+```bash
+sbatch run_GUDA.slurm --profile apptainer --config custom_apptainer.config
+```
+
+Without a custom config, use `sbatch run_GUDA.slurm --profile apptainer --no-config`.
+The default samplesheet is `samplesheet.csv`; edit it to point to real data. The generic launcher accepts optional positional values after its options: `PIPELINE_DIR SAMPLESHEET OUTDIR BUSCO_LINEAGE AUGUSTUS_SPECIES`. Inspect the selected launcher SBATCH resources and the site config before submission.
+
+Included files:
 
 - `example_slurm_files/apptainer/apptainer_run.slurm` and `example_slurm_files/apptainer/custom_apptainer.config`
 - `example_slurm_files/conda/conda_run.slurm` and `example_slurm_files/conda/custom_conda.config`
@@ -91,6 +103,10 @@ nextflow run main.nf -profile slurm,apptainer -c my_cluster.config --samplesheet
 ### Launcher environment variables
 
 - `GUDA_PROFILE`: `conda`, `apptainer`, or `docker`
+- `GUDA_NEXTFLOW_MODULE`: module name, default `nextflow/26.10.4`
+- `GUDA_APPTAINER_MODULE`: module name, default `apptainer/1.5.4`
+- `GUDA_GRAPHVIZ_MODULE`, `GUDA_CONDA_MODULE`, `GUDA_DOCKER_MODULE`: optional site-specific module names
+- `NXF_VER`: requested Nextflow version; launchers default to `26.10.4`
 - `GUDA_CONFIG_FILE`: optional config file with any `.config` name; leave unset, or set to `none`, `false`, `off`, or `-`, to run with only the built-in `nextflow.config`
 - `GUDA_RUN_ROOT`: base directory for `.nextflow`, work, caches, and reusable assets
 - `GUDA_WORKDIR`: explicit Nextflow work directory
@@ -118,6 +134,8 @@ nextflow run main.nf -profile slurm,apptainer --use_slurm_allocation true --samp
 ```
 
 In allocation mode, GUDA uses the parent Slurm allocation CPU/RAM values for processes and runs the workflow inside that allocation instead of creating separate child Slurm jobs. Leave `--use_slurm_allocation false` for normal Slurm child-job execution.
+
+Pass allocation/serial switches on the CLI when relying on the base config. A later `-c` parameter override does not recompute settings already evaluated in the base file; site configs that explicitly set `process.executor`, `process.maxForks`, or `executor.queueSize` retain those settings. For allocation mode in a custom config, explicitly set `process.executor = 'local'`, `executor.name = 'local'`, and the desired concurrency. See the upgrade guide for a complete example.
 
 ### Custom config files
 
@@ -175,7 +193,7 @@ python3 bin/make_samplesheet.py --genome_name GenomeB --read_type short --fastq_
 ## Important workflow notes
 - Choose valid names from the AUGUSTUS species list: https://github.com/GudaLab/GUDA/blob/main/docs/augustus_species.txt, default is `generic` 
 - Choose valid names BUSCO lineages: https://github.com/GudaLab/GUDA/blob/main/docs/busco_lineages.txt, and  BUSCO lineage default is `diptera_odb12`
-- Choose valid dfam_parts family database documentation: https://www.dfam.org/releases/current/families/FamDB/README.txt, default is 0
+- Keep `--dfam_parts 0` with `--dfam_release Dfam_4.0 --dfam_prefix dfam40`. Setup downloads the root and the complete curated consensus component needed for classification. For predownloaded data, set `--famdb_data_dir /absolute/path/to/dfam40_h5_files`.
 - `-resume` only resumes runs that share the same Nextflow work directory/cache. If Nextflow says the project has never run before, the previous work directory or `.nextflow` cache was not found from the current launch location.
 - If temporary storage is limited on your server, assign a larger location through Slurm or a custom `.config` file.
 ```groovy
@@ -258,7 +276,7 @@ nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --ou
 
 ### Run annotation and repeat masking
 ```bash
-nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result --busco_lineage aves_odb10 --augustus_species chicken --run_repeats true --dfam_parts 0,2
+nextflow run main.nf -profile slurm,apptainer --samplesheet samplesheet.csv --outdir assembly_result --busco_lineage aves_odb10 --augustus_species chicken --run_repeats true --dfam_parts 0
 ```
 
 ### Skip repeats and annotation
@@ -277,7 +295,7 @@ These parameters let users pass important tool-specific options without editing 
 
 - QC and trimming: `--nanoplot_args`, `--chopper_args`, `--fastqc_args`, `--fastp_args`
 - Short-read assembly: `--spades_args`, `--soapdenovo2_args`, `--abyss_args`, `--velveth_args`, `--velvetg_args`
-- Long-read assembly: `--flye_args`, `--raven_args`, `--shasta_args`, `--nextdenovo_args`, `--canu_args`
+- Long-read assembly: `--flye_args`, `--raven_args`, `--shasta_args`, `--nextdenovo_args`, `--wtdbg2_args`
 - Evaluation and annotation: `--busco_prefetch_args`, `--busco_args`, `--augustus_args`, `--gffread_args`, `--quast_args`, `--multiqc_args`
 - Repeat workflow: `--repeatmodeler_args`, `--repeatmasker_args`, `--dfam_wget_args`
 
@@ -311,7 +329,7 @@ Assembler-specific skip flags:
 --skip_raven true
 --skip_shasta true
 --skip_nextdenovo true
---skip_canu true
+--skip_wtdbg2 true
 --skip_spades true
 --skip_abyss true
 --skip_soapdenovo2 true
@@ -460,14 +478,15 @@ The following tables are synchronized with `nextflow.config` defaults in this pa
 | `--nextdenovo_mem` | `'120 GB'` |
 | `--nextdenovo_time` | `'167h'` |
 | `--nextdenovo_mem_cfg` | `'120g'` |
-| `--canu_cpus` | `24` |
-| `--canu_mem` | `'120 GB'` |
-| `--canu_time` | `'167h'` |
+| `--wtdbg2_cpus` | `24` |
+| `--wtdbg2_mem` | `'120 GB'` |
+| `--wtdbg2_time` | `'48h'` |
+| `--wtdbg2_polish` | `false` |
 | `--flye_args` | `""` |
 | `--raven_args` | `""` |
 | `--shasta_args` | `""` |
 | `--nextdenovo_args` | `""` |
-| `--canu_args` | `""` |
+| `--wtdbg2_args` | `""` |
 ### Assembly evaluation and annotation
 
 | Parameter | Default |
@@ -498,6 +517,15 @@ The following tables are synchronized with `nextflow.config` defaults in this pa
 | `--multiqc_args` | `""` |
 ### Repeat masking and Dfam
 
+RepeatMasker defaults to **32 CPUs, 150 GB RAM and a 168 h (7 day) walltime**. These are
+pipeline defaults (`nextflow.config`), so no CLI flag is needed. Override per run
+with `--repeatmasker_cpus / --repeatmasker_mem / --repeatmasker_time`, or pin them
+for a cluster with a `withName: 'REPEATMASKER_SOFTMASK'` block in your site config
+(a `withName` block wins over these params).
+
+Note that `-pa` is derived from the CPU count and the engine: with `rmblast`
+(4 cores per job) 32 CPUs give `-pa 8`.
+
 | Parameter | Default |
 |---|---|
 | `--run_repeats` | `true` |
@@ -510,18 +538,19 @@ The following tables are synchronized with `nextflow.config` defaults in this pa
 | `--repeatmodeler_ltrstruct` | `false` |
 | `--repeatmodeler_maxRetries` | `3` |
 | `--repeatmasker_maxRetries` | `3` |
-| `--repeatmasker_cpus` | `24` |
-| `--repeatmasker_mem` | `'120 GB'` |
-| `--repeatmasker_time` | `'167h'` |
+| `--repeatmasker_cpus` | `32` |
+| `--repeatmasker_mem` | `'150 GB'` |
+| `--repeatmasker_time` | `'168h'` |
 | `--repeatmasker_species` | `'Tursiops truncatus'` |
 | `--repeatmasker_engine` | `'rmblast'` |
 | `--repeatmasker_use_uncurated` | `true` |
 | `--dfam_setup_cpus` | `4` |
 | `--dfam_setup_mem` | `'16 GB'` |
 | `--dfam_setup_time` | `'48h'` |
-| `--dfam_release` | `'Dfam_3.9'` |
-| `--dfam_prefix` | `'dfam39_full'` |
-| `--dfam_parts` | `'0'` |
+| `--dfam_release` | `'Dfam_4.0'` |
+| `--dfam_prefix` | `'dfam40'` |
+| `--dfam_parts` | `'0'` (root plus curated consensus) |
+| `--famdb_data_dir` | `null` (download automatically; optional existing H5 data directory) |
 | `--repeatmodeler_args` | `""` |
 | `--repeatmasker_args` | `""` |
 | `--dfam_wget_args` | `""` |
@@ -534,7 +563,7 @@ The following tables are synchronized with `nextflow.config` defaults in this pa
 | `--skip_raveen` | `false` |
 | `--skip_shasta` | `false` |
 | `--skip_nextdenovo` | `false` |
-| `--skip_canu` | `false` |
+| `--skip_wtdbg2` | `false` |
 | `--skip_spades` | `false` |
 | `--skip_abyss` | `false` |
 | `--skip_soapdenovo2` | `false` |
@@ -550,24 +579,25 @@ The following tables are synchronized with `nextflow.config` defaults in this pa
 
 | Parameter | Default |
 |---|---|
-| `--container_nanoplot` | `'docker://quay.io/biocontainers/nanoplot:1.46.2--pyhdfd78af_0'` |
+| `--container_nanoplot` | `'docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1'` |
 | `--container_quast` | `'docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2'` |
-| `--container_fastqc` | `'docker://quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0'` |
-| `--container_fastp` | `'docker://quay.io/biocontainers/fastp:1.1.0--heae3180_0'` |
-| `--container_spades` | `'docker://quay.io/biocontainers/spades:4.2.0--h8d6e82b_2'` |
+| `--container_fastqc` | `'docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0'` |
+| `--container_fastp` | `'docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0'` |
+| `--container_spades` | `'docker://quay.io/biocontainers/spades:4.3.0--hde4eca7_2'` |
 | `--container_soapdenovo2` | `'docker://quay.io/biocontainers/soapdenovo2:2.40--0'` |
-| `--container_abyss` | `'docker://quay.io/biocontainers/abyss:2.3.10--hf316886_2'` |
-| `--container_masurca` | `'docker://quay.io/biocontainers/masurca:4.1.4--h6b3f7d6_0'` |
+| `--container_abyss` | `'docker://quay.io/biocontainers/abyss:2.3.10--h4a2768f_3'` |
+| `--container_masurca` | `'docker://quay.io/biocontainers/masurca:4.1.4--ha5bb246_2'` |
 | `--container_velvet` | `'docker://quay.io/biocontainers/velvet:1.2.10--h577a1d6_9'` |
-| `--container_chopper` | `'docker://quay.io/biocontainers/chopper:0.9.0--hdcf5f25_1'` |
-| `--container_gffread` | `'docker://quay.io/biocontainers/gffread:0.12.7--h077b44d_6'` |
+| `--container_chopper` | `'docker://quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0'` |
+| `--container_gffread` | `'docker://quay.io/biocontainers/gffread:0.12.9--hf426362_0'` |
 | `--container_raven` | `'docker://quay.io/biocontainers/raven-assembler:1.8.3--h5ca1c30_3'` |
-| `--container_canu` | `'docker://quay.io/biocontainers/canu:2.3--h3fb4750_2'` |
-| `--container_busco` | `'docker://quay.io/biocontainers/busco:6.0.0--pyhdfd78af_0'` |
-| `--container_augustus` | `'docker://quay.io/biocontainers/augustus:3.5.0--pl5321h9716f88_9'` |
-| `--container_multiqc` | `'docker://quay.io/biocontainers/multiqc:1.33--pyhdfd78af_0'` |
-| `--container_repeatmodeler` | `'docker://quay.io/biocontainers/repeatmodeler:2.0.7--pl5321hdfd78af_0'` |
-| `--container_repeatmasker` | `'docker://quay.io/biocontainers/repeatmasker:4.2.2--pl5321hdfd78af_0'` |
-| `--container_flye` | `'docker://quay.io/biocontainers/flye:2.9.6--py310h275bdba_0'` |
+| `--container_canu` | `'docker://quay.io/biocontainers/canu:2.3--h636b4d1_3'` (reserved; no active Canu process) |
+| `--container_wtdbg2` | `'docker://quay.io/biocontainers/wtdbg:2.5--h577a1d6_6'` |
+| `--container_busco` | `'docker://quay.io/biocontainers/busco:6.1.0--pyhdfd78af_2'` |
+| `--container_augustus` | `'docker://quay.io/biocontainers/augustus:3.5.0--pl5321h5653ebf_10'` |
+| `--container_multiqc` | `'docker://quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2'` |
+| `--container_repeatmodeler` | `'docker://quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0'` |
+| `--container_repeatmasker` | `'docker://quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0'` |
+| `--container_flye` | `'docker://quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1'` |
 | `--container_shasta` | `'docker://quay.io/biocontainers/shasta:0.14.0--h9948957_0'` |
-| `--container_nextdenovo` | `'docker://quay.io/biocontainers/nextdenovo:2.5.2--py310h0ceaa1d_6'` |
+| `--container_nextdenovo` | `'docker://quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7'` |

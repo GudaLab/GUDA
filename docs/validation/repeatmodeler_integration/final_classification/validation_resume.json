@@ -1,0 +1,47 @@
+{
+  "case": "final_classification",
+  "run": "resume",
+  "nextflow_version": "26.10.4",
+  "parser": "v2",
+  "kind": "real full-main workflow and real Python helpers; synthetic H5 and mocked bioinformatics executables",
+  "exit_code": 0,
+  "source_changed_during_run": false,
+  "metrics_enabled": false,
+  "status_source": "nextflow log cache records",
+  "process_counts": {
+    "DFAM_SETUP": 1,
+    "CHECK_INPUTS": 1,
+    "FLYE": 1,
+    "RAVEN": 1,
+    "RECORD_PARAMS": 1,
+    "ASSEMBLY_STATS": 2,
+    "REPEATMODELER2": 2,
+    "QUAST_BEFORE_COMBINE_NOREF": 1
+  },
+  "statuses": {
+    "CACHED": 9,
+    "COMPLETED": 1
+  },
+  "trace_rows": 10,
+  "input_basename_collision_avoided": true,
+  "bundled_helpers_in_cache_hash": true,
+  "skip_repeatmasker": true,
+  "classified_assemblies": 2,
+  "shared_resource_directory": true,
+  "libdir_and_done_staging_conflict": false,
+  "staging": [
+    {
+      "workdir": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/cd/1828e3e982017670eb653125f4e25b",
+      "libdir_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/e0/bddd8fd9a819847fd798317c1be38f/RM_Libraries",
+      "marker_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/e0/bddd8fd9a819847fd798317c1be38f/RM_Libraries/.dfam_setup_done"
+    },
+    {
+      "workdir": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/7a/b2854d896ecab3e9384a35a9a68710",
+      "libdir_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/e0/bddd8fd9a819847fd798317c1be38f/RM_Libraries",
+      "marker_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/e0/bddd8fd9a819847fd798317c1be38f/RM_Libraries/.dfam_setup_done"
+    }
+  ],
+  "classification_preflight_before_discovery": true,
+  "mock_executables_invoked": 0,
+  "repeat_tasks_cached": true
+}

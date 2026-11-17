@@ -3,5 +3,5 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - busco=6.0.0
+  - busco=6.1.0=pyhdfd78af_2
   - sepp=4.5.5

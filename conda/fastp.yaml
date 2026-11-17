@@ -1,4 +1,4 @@
 name: fastp
 channels: [conda-forge, bioconda]
 dependencies:
-  - fastp=1.1.0
+  - fastp=1.4.0=h43da1c4_0

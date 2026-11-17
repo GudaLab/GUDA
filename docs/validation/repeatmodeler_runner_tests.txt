@@ -1,0 +1,18 @@
+test_child_failure_status_and_full_log_are_retained (__main__.RunnerTest.test_child_failure_status_and_full_log_are_retained) ... ok
+test_classifier_failure_cannot_hide_behind_modeler_zero_exit (__main__.RunnerTest.test_classifier_failure_cannot_hide_behind_modeler_zero_exit) ... ok
+test_existing_output_is_not_overwritten (__main__.RunnerTest.test_existing_output_is_not_overwritten) ... ok
+test_failed_famdb_preflight_stops_before_discovery (__main__.RunnerTest.test_failed_famdb_preflight_stops_before_discovery) ... ok
+test_managed_configuration_cannot_be_overridden (__main__.RunnerTest.test_managed_configuration_cannot_be_overridden) ... ok
+test_missing_completion_marker_stops_before_tool_calls (__main__.RunnerTest.test_missing_completion_marker_stops_before_tool_calls) ... ok
+test_missing_reference_index_stops_before_tool_calls (__main__.RunnerTest.test_missing_reference_index_stops_before_tool_calls) ... ok
+test_raw_fasta_is_not_accepted_as_classified (__main__.RunnerTest.test_raw_fasta_is_not_accepted_as_classified) ... ok
+test_success_isolated_cache_and_originals_unchanged (__main__.RunnerTest.test_success_isolated_cache_and_originals_unchanged) ... ok
+test_truncated_classified_fasta_is_rejected (__main__.RunnerTest.test_truncated_classified_fasta_is_rejected) ... ok
+test_wrong_actual_dfam_version_stops_before_discovery (__main__.RunnerTest.test_wrong_actual_dfam_version_stops_before_discovery) ... ok
+test_wrong_manifest_count_stops_before_tool_calls (__main__.RunnerTest.test_wrong_manifest_count_stops_before_tool_calls) ... ok
+test_zero_exit_missing_outputs_is_fatal_and_preserves_consensus (__main__.RunnerTest.test_zero_exit_missing_outputs_is_fatal_and_preserves_consensus) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.854s
+
+OK

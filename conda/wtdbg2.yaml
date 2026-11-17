@@ -1,0 +1,7 @@
+name: wtdbg2
+channels: [conda-forge, bioconda]
+dependencies:
+  - wtdbg=2.5
+  # needed only for the optional --wtdbg2_polish true round
+  - minimap2=2.28
+  - samtools=1.21

@@ -1,4 +1,4 @@
 name: spades
 channels: [conda-forge, bioconda]
 dependencies:
-  - spades=4.2.0
+  - spades=4.3.0=hde4eca7_2

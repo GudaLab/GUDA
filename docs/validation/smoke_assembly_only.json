@@ -1,0 +1,33 @@
+{
+  "kind": "workflow orchestration with mocked bioinformatics tools",
+  "nextflow": "26.10.4",
+  "strict_parser": "v2",
+  "mode": "assembly_only",
+  "run": "initial",
+  "task_count": 15,
+  "stages": {
+    "CHECK_INPUTS": 1,
+    "RECORD_PARAMS": 1,
+    "MERGE_SHORT_READS": 2,
+    "RAVEN": 1,
+    "FLYE": 1,
+    "SPADES": 2,
+    "ASSEMBLY_STATS": 4,
+    "QUAST_BEFORE_COMBINE_NOREF": 3
+  },
+  "statuses": {
+    "COMPLETED": 15
+  },
+  "quast_long_inputs": {
+    "inputs": [
+      "assembly01.fasta",
+      "assembly02.fasta"
+    ],
+    "labels": [
+      "tiny_long__before_masking__flye",
+      "tiny_long__before_masking__raven"
+    ]
+  },
+  "embedded_stats_validated": true,
+  "branch_booleans_validated": true
+}

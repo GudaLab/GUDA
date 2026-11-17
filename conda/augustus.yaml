@@ -1,5 +1,5 @@
 name: augustus
 channels: [conda-forge, bioconda]
 dependencies:
-  - augustus=3.5.0
-  - gffread=0.12.7
+  - augustus=3.5.0=pl5321h5653ebf_10
+  - gffread=0.12.9=hf426362_0

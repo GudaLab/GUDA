@@ -1,0 +1,234 @@
+{
+  "created_utc": "2026-11-04T15:24:45.969063+00:00",
+  "gate_result": "passed_with_documented_environment_retry",
+  "nextflow_version": "26.10.4",
+  "syntax_parser": "v2",
+  "application": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_fix/GUDA_nextflow_pipeline",
+  "final_source_sha256": {
+    "main.nf": "3c7b60d03f3cc2493b59040ff4c3c4e81e4ee7f89597f9874d0e21d471631268",
+    "nextflow.config": "91bbcd8f3c41b2cd50de286eefc80b4a68ac3dada1d63fafbdb93d65c3213dcb",
+    "modules/repeats.nf": "0b84509c89e10ba3e6b130f2ebd8eb9a96f7e60ab68df38d3ca7dec25423cdaf",
+    "bin/guda_prepare_famdb.py": "97f566e0f616d74787c578c2f2cbda88ef48f912fd9fef4a1e383821e84c2c1d",
+    "bin/guda_repeatmodeler.py": "3a4a27ae6a27791d83341e11cce054dc8ca49a35c738e10f822b7117498cdcb2",
+    "run_GUDA.slurm": "1a1ed3591c8b2914a83a882529d4de28ef6b9ce46d419552556b8f9ed2710998",
+    "run_GUDA_apptainer.slurm": "2b911bccdbf8b4c71d4323518d606dff8a03e5d47562a534d31a72055eccc567",
+    "run_GUDA_conda.slurm": "749e884697344b59597ed124b7ceb8af189ae0591afc8b37dc2b36179dd8bbad",
+    "run_GUDA_docker.slurm": "34fc5cfe530f30a4f70dee9acd82d5f35a0548ebfa3d245be1c3463601bf7691"
+  },
+  "final_initial_resume_source_hashes_identical": true,
+  "helper_modes": {
+    "guda_prepare_famdb.py": "0o755",
+    "guda_repeatmodeler.py": "0o755"
+  },
+  "strict_lint": {
+    "exit_code": 0,
+    "files": [
+      "main.nf",
+      "modules/repeats.nf"
+    ],
+    "errors": 0,
+    "warnings": 26,
+    "report": "final_source_lint.txt"
+  },
+  "strict_config": {
+    "exit_code": 0,
+    "report": "final_source_config.flat"
+  },
+  "reports": {
+    "final_initial": {
+      "exit_code": 0,
+      "statuses": {
+        "COMPLETED": 10,
+        "FAILED": 1
+      },
+      "process_counts": {
+        "CHECK_INPUTS": 1,
+        "RECORD_PARAMS": 1,
+        "FLYE": 1,
+        "RAVEN": 1,
+        "ASSEMBLY_STATS": 2,
+        "QUAST_BEFORE_COMBINE_NOREF": 1,
+        "DFAM_SETUP": 2,
+        "REPEATMODELER2": 2
+      },
+      "trace_rows": 11,
+      "source_changed_during_run": false,
+      "report": "final_classification/validation_initial.json",
+      "successful_process_counts": {
+        "CHECK_INPUTS": 1,
+        "RECORD_PARAMS": 1,
+        "FLYE": 1,
+        "RAVEN": 1,
+        "ASSEMBLY_STATS": 2,
+        "QUAST_BEFORE_COMBINE_NOREF": 1,
+        "DFAM_SETUP": 1,
+        "REPEATMODELER2": 2
+      },
+      "environment_retry": {
+        "process": "DFAM_SETUP",
+        "failed_attempt": 1,
+        "successful_attempt": 2,
+        "failed_exit": 143,
+        "task_runtime_before_monitor_hang": "288ms",
+        "wrapper_timeout": "2m",
+        "helper_completed_and_produced_resources": true,
+        "note": "The workspace ps/resource-metrics monitor lingered after the helper completed; Nextflow timed out the wrapper and the next attempt completed. This is recorded separately from application/tool validation. Metrics are disabled only in the final resume harness."
+      },
+      "bundled_helpers_in_cache_hash": true,
+      "input_basename_collision_avoided": true,
+      "metrics_enabled": true
+    },
+    "final_resume": {
+      "exit_code": 0,
+      "statuses": {
+        "CACHED": 9,
+        "COMPLETED": 1
+      },
+      "process_counts": {
+        "DFAM_SETUP": 1,
+        "CHECK_INPUTS": 1,
+        "FLYE": 1,
+        "RAVEN": 1,
+        "RECORD_PARAMS": 1,
+        "ASSEMBLY_STATS": 2,
+        "REPEATMODELER2": 2,
+        "QUAST_BEFORE_COMBINE_NOREF": 1
+      },
+      "trace_rows": 10,
+      "source_changed_during_run": false,
+      "report": "final_classification/validation_resume.json",
+      "bundled_helpers_in_cache_hash": true,
+      "input_basename_collision_avoided": true,
+      "mock_executables_invoked": 0,
+      "metrics_enabled": false,
+      "status_source": "nextflow log cache records"
+    },
+    "full_masking": {
+      "exit_code": 0,
+      "statuses": {
+        "COMPLETED": 13
+      },
+      "process_counts": {
+        "CHECK_INPUTS": 1,
+        "DFAM_SETUP": 1,
+        "RECORD_PARAMS": 1,
+        "RAVEN": 1,
+        "FLYE": 1,
+        "ASSEMBLY_STATS": 2,
+        "REPEATMODELER2": 2,
+        "QUAST_BEFORE_COMBINE_NOREF": 1,
+        "REPEATMASKER_SOFTMASK": 2,
+        "QUAST_AFTER_COMBINE_NOREF": 1
+      },
+      "trace_rows": 13,
+      "source_changed_during_run": true,
+      "report": "masking/validation_initial.json",
+      "source_change_note": "The Dfam parts comment was updated during this run. Main, repeat module, and Python helper hashes were unchanged at task completion. Later bare-command/input-staging changes are covered by the final classification/resume pair.",
+      "concurrent_changed_source_files": [
+        "nextflow.config"
+      ]
+    },
+    "old_dfam_expected_failure": {
+      "exit_code": 1,
+      "statuses": {
+        "FAILED": 1,
+        "ABORTED": 1
+      },
+      "process_counts": {
+        "DFAM_SETUP": 1,
+        "CHECK_INPUTS": 1
+      },
+      "trace_rows": 2,
+      "source_changed_during_run": false,
+      "report": "old_dfam/validation_initial.json",
+      "optional_empty_path_input": true,
+      "optional_empty_path_renders_without_data_dir": true,
+      "discovery_started": false,
+      "setup_attempts": 1
+    },
+    "old_partitions_expected_failure": {
+      "exit_code": 1,
+      "statuses": {
+        "FAILED": 1,
+        "ABORTED": 1
+      },
+      "process_counts": {
+        "DFAM_SETUP": 1,
+        "CHECK_INPUTS": 1
+      },
+      "trace_rows": 2,
+      "source_changed_during_run": false,
+      "report": "old_parts/validation_initial.json",
+      "optional_empty_path_input": false,
+      "discovery_started": false,
+      "setup_attempts": 1
+    },
+    "earlier_clean_initial": {
+      "exit_code": 0,
+      "statuses": {
+        "COMPLETED": 10
+      },
+      "process_counts": {
+        "CHECK_INPUTS": 1,
+        "DFAM_SETUP": 1,
+        "RECORD_PARAMS": 1,
+        "FLYE": 1,
+        "RAVEN": 1,
+        "ASSEMBLY_STATS": 2,
+        "REPEATMODELER2": 2,
+        "QUAST_BEFORE_COMBINE_NOREF": 1
+      },
+      "trace_rows": 10,
+      "source_changed_during_run": false,
+      "report": "classification_only/validation_initial.json",
+      "mock_executables_invoked": 19
+    },
+    "earlier_clean_resume": {
+      "exit_code": 0,
+      "statuses": {
+        "CACHED": 9,
+        "COMPLETED": 1
+      },
+      "process_counts": {
+        "DFAM_SETUP": 1,
+        "CHECK_INPUTS": 1,
+        "FLYE": 1,
+        "RAVEN": 1,
+        "ASSEMBLY_STATS": 2,
+        "REPEATMODELER2": 2,
+        "QUAST_BEFORE_COMBINE_NOREF": 1,
+        "RECORD_PARAMS": 1
+      },
+      "trace_rows": 10,
+      "source_changed_during_run": false,
+      "report": "classification_only/validation_resume.json",
+      "mock_executables_invoked": 0
+    }
+  },
+  "verified_properties": {
+    "famdb_setup_required_with_skip_repeatmasker_true": true,
+    "two_assemblies_receive_same_value_channel_resources": true,
+    "classification_preflight_before_discovery": true,
+    "old_dfam_and_partition_overrides_fail_once_before_discovery": true,
+    "optional_empty_input_renders_and_executes_without_data_dir": true,
+    "input_directory_named_RM_Libraries_staged_as_famdb_input": true,
+    "libdir_and_nested_done_inputs_have_no_staging_conflict": true,
+    "both_bundled_helpers_appear_as_task_hash_file_inputs": true,
+    "final_resume_caches_nine_tasks_including_setup_and_both_modeler_tasks": true,
+    "final_resume_invokes_no_mock_bioinformatics_tools": true
+  },
+  "launcher_defaults": {
+    "DFAM_RELEASE": "Dfam_4.0",
+    "DFAM_PREFIX": "dfam40",
+    "DFAM_PARTS": "0"
+  },
+  "active_old_dfam_override_matches": [],
+  "cache_source_review": {
+    "exact_source": "https://raw.githubusercontent.com/nextflow-io/nextflow/v26.10.4/modules/nextflow/src/main/groovy/nextflow/processor/TaskHasher.groovy",
+    "saved_source": "TaskHasher.groovy",
+    "finding": "getTaskBinEntries tokenizes raw task.source and matches exact bin entry names. Bare executable names are present in both final tasks; hash dumps show the Python helper paths as UnixPath entries.",
+    "official_bundled_script_documentation": "https://docs.seqera.io/nextflow/sharing/#the-bin-directory"
+  },
+  "test_scope": "Real full main workflow, real preparation and RepeatModeler runner helpers, synthetic H5 data, mocked assemblers/FamDB/BLAST/RepeatModeler/RepeatClassifier/RepeatMasker/QUAST. These checks verify orchestration, staging, fail-fast control flow, output validation and resume semantics, not scientific algorithms or actual container execution.",
+  "environment_note": "The final initial run completed successfully after one DFAM_SETUP attempt timed out in the sandbox resource-metrics wrapper after its helper had already completed. All 10 intended tasks succeeded. The final resume test disabled trace/report/timeline only in the test config and read statuses from nextflow log; it recorded nine cached tasks and one new RECORD_PARAMS task. No application configuration was changed for this workaround."
+}

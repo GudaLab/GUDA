@@ -7,6 +7,7 @@
 #SBATCH -e GUDA_nf_%j.err
 
 set -euo pipefail
+GUDA_LAUNCHER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
 
 export NXF_OPTS="${NXF_OPTS:--Xms2g -Xmx16g}"
@@ -22,18 +23,19 @@ if [[ $# -gt 0 ]]; then
 fi
 PROFILE="${PROFILE:-conda}"
 
-case "$PROFILE" in
-  apptainer|conda|docker) ;;
-  *)
-    echo "ERROR: unsupported profile '$PROFILE'. Use apptainer, conda, or docker." >&2
-    exit 2
-    ;;
-esac
-
 CONFIG_FILE="${GUDA_CONFIG_FILE:-none}"
 POSITIONAL_ARGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --profile)
+      [[ $# -ge 2 && -n "$2" ]] || { echo "ERROR: --profile requires apptainer, conda, or docker" >&2; exit 2; }
+      PROFILE="$2"
+      shift 2
+      ;;
+    --profile=*)
+      PROFILE="${1#*=}"
+      shift
+      ;;
     -c|--config)
       [[ $# -ge 2 ]] || { echo "ERROR: $1 requires a .config file path" >&2; exit 2; }
       CONFIG_FILE="$2"
@@ -55,7 +57,19 @@ while [[ $# -gt 0 ]]; do
 done
 set -- "${POSITIONAL_ARGS[@]}"
 
-PIPELINE_DIR="${1:-GUDA}"
+case "$PROFILE" in
+  apptainer|conda|docker) ;;
+  *)
+    echo "ERROR: unsupported profile '$PROFILE'. Use apptainer, conda, or docker." >&2
+    exit 2
+    ;;
+esac
+
+# A fresh extracted checkout can be launched without a positional path. Resolve
+# the script directory before cd above, while preserving explicit path overrides.
+DEFAULT_PIPELINE_DIR="$GUDA_LAUNCHER_DIR"
+if [[ -f "$PWD/main.nf" ]]; then DEFAULT_PIPELINE_DIR="$PWD"; fi
+PIPELINE_DIR="${1:-$DEFAULT_PIPELINE_DIR}"
 SAMPLESHEET="${2:-samplesheet.csv}"
 OUTDIR="${3:-assembly_result_${PROFILE}}"
 BUSCO_LINEAGE="${4:-diptera_odb10}"
@@ -68,12 +82,19 @@ mkdir -p "$WORKDIR" "$OUTDIR/pipeline_info" "$CONDA_ENV_ROOT"
 export NXF_HOME="${NXF_HOME:-${RUN_ROOT}/.nextflow_${PROFILE}}"
 mkdir -p "$NXF_HOME"
 
-module load graphviz/4.0 || true
-module load nextflow/25.10 || module load nextflow/25.10.0 || true
+# Override these module names if your cluster uses different names. A preloaded
+# executable is also supported on systems without environment modules.
+export NXF_VER="${NXF_VER:-26.10.4}"
+if type module >/dev/null 2>&1; then
+  module load "${GUDA_GRAPHVIZ_MODULE:-graphviz/4.0}" || true
+  module load "${GUDA_NEXTFLOW_MODULE:-nextflow/26.10.4}"
+fi
 
 case "$PROFILE" in
   conda)
-    module load anaconda/25.3 || module load anaconda/24.5.0 || module load anaconda || true
+    if type module >/dev/null 2>&1; then
+      module load "${GUDA_CONDA_MODULE:-anaconda/25.3}" || module load anaconda/24.5.0 || module load anaconda || true
+    fi
     command -v conda >/dev/null 2>&1 || { echo "ERROR: conda profile selected but conda is unavailable." >&2; exit 3; }
     export CONDA_PKGS_DIRS="${CONDA_PKGS_DIRS:-${RUN_ROOT}/conda_cache}"
     export CONDA_TMPDIR="${CONDA_TMPDIR:-${RUN_ROOT}/conda_tmp}"
@@ -84,20 +105,24 @@ case "$PROFILE" in
     eval "$(conda shell.bash hook)"
     ;;
   apptainer)
-    module load apptainer/1.4.5 || module load apptainer || true
+    if type module >/dev/null 2>&1; then
+      module load "${GUDA_APPTAINER_MODULE:-apptainer/1.5.4}"
+    fi
     command -v apptainer >/dev/null 2>&1 || { echo "ERROR: apptainer profile selected but apptainer is unavailable." >&2; exit 3; }
     export APPTAINER_CACHEDIR="${APPTAINER_CACHEDIR:-${RUN_ROOT}/apptainer_cache}"
     export APPTAINER_TMPDIR="${APPTAINER_TMPDIR:-${RUN_ROOT}/apptainer_tmp}"
     export NXF_APPTAINER_CACHEDIR="${NXF_APPTAINER_CACHEDIR:-$APPTAINER_CACHEDIR}"
-    mkdir -p "$APPTAINER_CACHEDIR" "$APPTAINER_TMPDIR"
+    mkdir -p "$APPTAINER_CACHEDIR" "$APPTAINER_TMPDIR" "$NXF_APPTAINER_CACHEDIR"
+    apptainer --version
     ;;
   docker)
-    module load docker || true
+    if type module >/dev/null 2>&1; then module load "${GUDA_DOCKER_MODULE:-docker}" || true; fi
     command -v docker >/dev/null 2>&1 || { echo "ERROR: docker profile selected but docker is unavailable." >&2; exit 3; }
     ;;
 esac
 
 command -v nextflow >/dev/null 2>&1 || { echo "ERROR: nextflow is unavailable." >&2; exit 3; }
+nextflow -version
 [[ -f "$PIPELINE_DIR/main.nf" ]] || { echo "ERROR: pipeline script not found: $PIPELINE_DIR/main.nf" >&2; exit 4; }
 [[ -f "$SAMPLESHEET" ]] || { echo "ERROR: samplesheet not found: $SAMPLESHEET" >&2; exit 4; }
 
@@ -119,8 +144,8 @@ RUN_REPEATS="${RUN_REPEATS:-true}"
 SKIP_REPEATMODELER="${SKIP_REPEATMODELER:-false}"
 SKIP_REPEATMASKER="${SKIP_REPEATMASKER:-false}"
 REPEATMASKER_ENGINE="${REPEATMASKER_ENGINE:-rmblast}"
-DFAM_RELEASE="${DFAM_RELEASE:-Dfam_3.9}"
-DFAM_PREFIX="${DFAM_PREFIX:-dfam39_full}"
+DFAM_RELEASE="${DFAM_RELEASE:-Dfam_4.0}"
+DFAM_PREFIX="${DFAM_PREFIX:-dfam40}"
 DFAM_PARTS="${DFAM_PARTS:-0}"
 REPEATMODELER_LOCAL="${REPEATMODELER_LOCAL:-false}"
 
@@ -134,14 +159,17 @@ cleanup() {
 }
 trap cleanup INT TERM
 
+# Validate before spending time downloading container images or Conda packages.
+# Nextflow 26.10 sends diagnostics to stderr; keep stderr separate from this
+# machine-readable effective configuration.
+nextflow config "$PIPELINE_DIR" \
+  -profile "slurm,${PROFILE}" \
+  "${CONFIG_ARGS[@]}" \
+  > "$OUTDIR/pipeline_info/effective_config.txt"
+
 if [[ "$BOOTSTRAP_RUNTIME_ASSETS" == "true" || "$BOOTSTRAP_RUNTIME_ASSETS" == "1" ]]; then
   bash "$PIPELINE_DIR/bin/prepare_runtime_assets.sh" "$PROFILE" "$PIPELINE_DIR" "$RUN_ROOT" "$CONDA_ENV_ROOT"
 fi
-
-nextflow config "$PIPELINE_DIR/main.nf" \
-  -profile "slurm,${PROFILE}" \
-  "${CONFIG_ARGS[@]}" \
-  > "$OUTDIR/pipeline_info/effective_config.txt" || true
 
 cmd=(
   nextflow run "$PIPELINE_DIR/main.nf"
@@ -150,6 +178,7 @@ cmd=(
   --samplesheet "$SAMPLESHEET"
   --outdir "$OUTDIR"
   --conda_env_root "$CONDA_ENV_ROOT"
+  -work-dir "$WORKDIR"
   --workdir "$WORKDIR"
   --run_id "${SLURM_JOB_ID:-manual}"
   --busco_lineage "$BUSCO_LINEAGE"

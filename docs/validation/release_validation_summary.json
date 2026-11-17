@@ -1,0 +1,25 @@
+{
+  "nextflow_target": "26.10.4",
+  "apptainer_target": "1.5.4",
+  "parser": "v2",
+  "lint_files": 10,
+  "lint_errors": 0,
+  "lint_supported_warnings": 28,
+  "config_parse_cases": 24,
+  "known_late_config_order_cases": 5,
+  "final_orchestration_completed": 30,
+  "final_orchestration_failed": 0,
+  "bioinformatics_executables_mocked": true,
+  "real_slurm_execution_tested": false,
+  "real_container_execution_tested": false,
+  "apptainer_image_pull_and_conversion_tested": true,
+  "requested_quay_tags_verified": 21,
+  "additional_unchanged_wtdbg_tag_verified": true,
+  "source_files_modified": 35,
+  "source_digests": {
+    "main.nf": "8db6e8258bd959e7d50a5510e772edd163341e1710993e9dd73ab886a8bc576e",
+    "modules/repeats.nf": "c8963c4df9314ac3bfc4584b2fcae34d5828f2f69f55d495cbbaf13c660b9f21",
+    "nextflow.config": "3b4273d2ffed53ab6b04be8dac02781e0bb241fccf27a9d101139f59f8bfaa32",
+    "run_GUDA.slurm": "c206d242290d6af503b249af3dc5684a734ed8189290010aa15164cf725bdd96"
+  }
+}

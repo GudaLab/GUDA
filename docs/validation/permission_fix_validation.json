@@ -1,0 +1,162 @@
+{
+  "reports": [
+    {
+      "test": "staged nonexecutable helpers",
+      "run": "initial",
+      "nextflow": "26.10.4",
+      "parser": "v2",
+      "exit_code": 0,
+      "metrics_enabled": false,
+      "status_source": "nextflow log",
+      "task_count": 3,
+      "process_counts": {
+        "DFAM_SETUP": 1,
+        "REPEATMODELER2": 2
+      },
+      "statuses": {
+        "COMPLETED": 3
+      },
+      "helper_mode": "0644",
+      "python_interpreter_invocation": true,
+      "helper_paths_in_task_input_hash": true,
+      "both_assemblies_classified": true,
+      "mock_tool_calls": 19,
+      "staging": [
+        {
+          "process": "DFAM_SETUP (dfam_setup:Dfam_4.0)",
+          "helper": "guda_prepare_famdb.py",
+          "mode": "0o644",
+          "workdir": "/workspace/scratch/a1b2f0e3a2c6/permission_validation/focused/work/fd/0227128fb2ea8f1ba34409202ae88b"
+        },
+        {
+          "process": "REPEATMODELER2 (permission_test:flye:repeatmodeler)",
+          "helper": "guda_repeatmodeler.py",
+          "mode": "0o644",
+          "workdir": "/workspace/scratch/a1b2f0e3a2c6/permission_validation/focused/work/c0/62eba5abc7bbed76dfb846f773b0f9"
+        },
+        {
+          "process": "REPEATMODELER2 (permission_test:raven:repeatmodeler)",
+          "helper": "guda_repeatmodeler.py",
+          "mode": "0o644",
+          "workdir": "/workspace/scratch/a1b2f0e3a2c6/permission_validation/focused/work/69/6383950c56a094937b9c61a4c69dea"
+        }
+      ],
+      "source_hashes": {
+        "main.nf": "1730bb16dfdfafff2194ec623bb82af8aa4e1e1972e3783c1c45a191f5aef5b6",
+        "modules/repeats.nf": "8ca74df7790bece8e48ff5d295b9caac5de0beec2b67beee08fe3c225df41eb7",
+        "nextflow.config": "9600cd63634a0e8bf79a5a7e3cca71082b453d5d7a4a615b6d32b151362cf488",
+        "bin/guda_prepare_famdb.py": "97f566e0f616d74787c578c2f2cbda88ef48f912fd9fef4a1e383821e84c2c1d",
+        "bin/guda_repeatmodeler.py": "3a4a27ae6a27791d83341e11cce054dc8ca49a35c738e10f822b7117498cdcb2"
+      },
+      "scope": "real module and Python helpers, mocked scientific executables and H5 data"
+    },
+    {
+      "test": "staged nonexecutable helpers",
+      "run": "resume",
+      "nextflow": "26.10.4",
+      "parser": "v2",
+      "exit_code": 0,
+      "metrics_enabled": false,
+      "status_source": "nextflow log",
+      "task_count": 3,
+      "process_counts": {
+        "DFAM_SETUP": 1,
+        "REPEATMODELER2": 2
+      },
+      "statuses": {
+        "CACHED": 3
+      },
+      "helper_mode": "0644",
+      "python_interpreter_invocation": true,
+      "helper_paths_in_task_input_hash": true,
+      "both_assemblies_classified": true,
+      "mock_tool_calls": 0,
+      "staging": [
+        {
+          "process": "DFAM_SETUP (dfam_setup:Dfam_4.0)",
+          "helper": "guda_prepare_famdb.py",
+          "mode": "0o644",
+          "workdir": "/workspace/scratch/a1b2f0e3a2c6/permission_validation/focused/work/fd/0227128fb2ea8f1ba34409202ae88b"
+        },
+        {
+          "process": "REPEATMODELER2 (permission_test:raven:repeatmodeler)",
+          "helper": "guda_repeatmodeler.py",
+          "mode": "0o644",
+          "workdir": "/workspace/scratch/a1b2f0e3a2c6/permission_validation/focused/work/69/6383950c56a094937b9c61a4c69dea"
+        },
+        {
+          "process": "REPEATMODELER2 (permission_test:flye:repeatmodeler)",
+          "helper": "guda_repeatmodeler.py",
+          "mode": "0o644",
+          "workdir": "/workspace/scratch/a1b2f0e3a2c6/permission_validation/focused/work/c0/62eba5abc7bbed76dfb846f773b0f9"
+        }
+      ],
+      "source_hashes": {
+        "main.nf": "1730bb16dfdfafff2194ec623bb82af8aa4e1e1972e3783c1c45a191f5aef5b6",
+        "modules/repeats.nf": "8ca74df7790bece8e48ff5d295b9caac5de0beec2b67beee08fe3c225df41eb7",
+        "nextflow.config": "9600cd63634a0e8bf79a5a7e3cca71082b453d5d7a4a615b6d32b151362cf488",
+        "bin/guda_prepare_famdb.py": "97f566e0f616d74787c578c2f2cbda88ef48f912fd9fef4a1e383821e84c2c1d",
+        "bin/guda_repeatmodeler.py": "3a4a27ae6a27791d83341e11cce054dc8ca49a35c738e10f822b7117498cdcb2"
+      },
+      "scope": "real module and Python helpers, mocked scientific executables and H5 data"
+    },
+    {
+      "test": "actual main rejects legacy0,1 before job submission",
+      "exit_code": 1,
+      "expected_failure": true,
+      "submitted_tasks": 0,
+      "guidance": "Use --dfam_parts 0",
+      "source_hashes": {
+        "main.nf": "1730bb16dfdfafff2194ec623bb82af8aa4e1e1972e3783c1c45a191f5aef5b6",
+        "modules/repeats.nf": "8ca74df7790bece8e48ff5d295b9caac5de0beec2b67beee08fe3c225df41eb7",
+        "nextflow.config": "9600cd63634a0e8bf79a5a7e3cca71082b453d5d7a4a615b6d32b151362cf488",
+        "bin/guda_prepare_famdb.py": "97f566e0f616d74787c578c2f2cbda88ef48f912fd9fef4a1e383821e84c2c1d",
+        "bin/guda_repeatmodeler.py": "3a4a27ae6a27791d83341e11cce054dc8ca49a35c738e10f822b7117498cdcb2"
+      }
+    }
+  ],
+  "source_hashes": {
+    "main.nf": "1730bb16dfdfafff2194ec623bb82af8aa4e1e1972e3783c1c45a191f5aef5b6",
+    "modules/repeats.nf": "8ca74df7790bece8e48ff5d295b9caac5de0beec2b67beee08fe3c225df41eb7",
+    "nextflow.config": "9600cd63634a0e8bf79a5a7e3cca71082b453d5d7a4a615b6d32b151362cf488",
+    "bin/guda_prepare_famdb.py": "97f566e0f616d74787c578c2f2cbda88ef48f912fd9fef4a1e383821e84c2c1d",
+    "bin/guda_repeatmodeler.py": "3a4a27ae6a27791d83341e11cce054dc8ca49a35c738e10f822b7117498cdcb2"
+  },
+  "permission_repro": [
+    {
+      "helper": "guda_prepare_famdb.py",
+      "mode": "0o644",
+      "bare_execution_exit": 126,
+      "python_help_exit": 0,
+      "sha256": "97f566e0f616d74787c578c2f2cbda88ef48f912fd9fef4a1e383821e84c2c1d",
+      "identical_to_application_helper": true
+    },
+    {
+      "helper": "guda_repeatmodeler.py",
+      "mode": "0o644",
+      "bare_execution_exit": 126,
+      "python_help_exit": 0,
+      "sha256": "3a4a27ae6a27791d83341e11cce054dc8ca49a35c738e10f822b7117498cdcb2",
+      "identical_to_application_helper": true
+    }
+  ],
+  "gate_result": "passed",
+  "strict_lint": {
+    "errors": 0,
+    "warnings": 26
+  },
+  "final_initial_resume_source_hashes_identical": true,
+  "report_paths": {
+    "permission_reproduction": "permission_repro.json",
+    "initial": "focused/validation_initial.json",
+    "resume": "focused/validation_resume.json",
+    "early_invalid_parts": "invalid_parts/validation.json"
+  },
+  "cache_tracking": "Both Python helpers are explicit path inputs. Standard Nextflow file-input hashing tracks source path, size and modification time. No deep cache over assembly/FamDB data and no executable-bit dependency are used.",
+  "scientific_scope": "Workflow and Python helpers are real; scientific executables and H5 data are mocked. No large assembly/discovery run or container runtime test was performed in this focused regression.",
+  "workspace_preservation": "Tests used isolated permission_validation work/cache directories; existing application work and cached results were not modified.",
+  "release": "26.10.4-compat.3",
+  "validation_date": "2026-11-04",
+  "full_real_container_execution_tested": false,
+  "prior_real_famdb_validation_reused": "The Python helper code, reference-building logic and container/database pins are unchanged from compat.2."
+}

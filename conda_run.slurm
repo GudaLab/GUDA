@@ -7,9 +7,15 @@
 #SBATCH -e DM_GUDA_conda%j.err
 export NXF_OPTS='-Xms16g -Xmx80g'
 set -euo pipefail
-module load graphviz/14.1.2
-module load anaconda/24.5.0
-module load nextflow/25.10.4
+export NXF_VER="${NXF_VER:-26.10.4}"
+if type module >/dev/null 2>&1; then
+  module load "${GUDA_GRAPHVIZ_MODULE:-graphviz/14.1.2}" || true
+  module load "${GUDA_CONDA_MODULE:-anaconda/24.5.0}"
+  module load "${GUDA_NEXTFLOW_MODULE:-nextflow/26.10.4}"
+fi
+command -v nextflow >/dev/null 2>&1 || { echo "ERROR: nextflow is unavailable." >&2; exit 3; }
+command -v conda >/dev/null 2>&1 || { echo "ERROR: conda is unavailable." >&2; exit 3; }
+nextflow -version
 
 
 # Paths
@@ -92,6 +98,6 @@ nextflow run "$PIPELINE_DIR/main.nf" \
   --busco_lineage diptera_odb10 \
   --augustus_species fly \
   --run_repeats true \
-  --dfam_parts '0,1' \
+  --dfam_parts 0 \
   --conda_env_root "$CONDA_ENV_ROOT" \
   -resume

@@ -1,0 +1,61 @@
+{
+  "kind": "workflow orchestration with mocked bioinformatics tools",
+  "nextflow": "26.10.4",
+  "strict_parser": "v2",
+  "mode": "final_multilane",
+  "run": "initial",
+  "task_count": 30,
+  "stages": {
+    "CHECK_INPUTS": 1,
+    "FASTQC_QC": 3,
+    "NANOPLOT_QC": 2,
+    "RECORD_PARAMS": 1,
+    "FASTP_TRIM": 3,
+    "CHOPPER_TRIM": 2,
+    "FASTQC_QC_AFTER": 3,
+    "NANOPLOT_QC_after_trimming": 2,
+    "MERGE_SHORT_READS": 2,
+    "SPADES": 2,
+    "FLYE": 1,
+    "RAVEN": 1,
+    "ASSEMBLY_STATS": 4,
+    "QUAST_BEFORE_COMBINE_NOREF": 3
+  },
+  "statuses": {
+    "COMPLETED": 30
+  },
+  "quast_long_inputs": {
+    "inputs": [
+      "assembly01.fasta",
+      "assembly02.fasta"
+    ],
+    "labels": [
+      "tiny_long__before_masking__flye",
+      "tiny_long__before_masking__raven"
+    ]
+  },
+  "embedded_stats_validated": true,
+  "branch_booleans_validated": true,
+  "multilane_reads_per_mate": 6,
+  "paired_read_order_preserved": true,
+  "multilane_staged_paths": {
+    "R1": [
+      "r101/trimmed_R1.fastq.gz",
+      "r102/trimmed_R1.fastq.gz"
+    ],
+    "R2": [
+      "r201/trimmed_R2.fastq.gz",
+      "r202/trimmed_R2.fastq.gz"
+    ]
+  },
+  "completion_summary_rows": 29,
+  "completion_summary_successes": 30,
+  "completion_summary_failures": 0,
+  "tsv_headers_validated": true,
+  "nanoplot_dot_arguments_validated": true,
+  "source_sha256": {
+    "main.nf": "8db6e8258bd959e7d50a5510e772edd163341e1710993e9dd73ab886a8bc576e",
+    "nextflow.config": "3b4273d2ffed53ab6b04be8dac02781e0bb241fccf27a9d101139f59f8bfaa32",
+    "modules/repeats.nf": "c8963c4df9314ac3bfc4584b2fcae34d5828f2f69f55d495cbbaf13c660b9f21"
+  }
+}

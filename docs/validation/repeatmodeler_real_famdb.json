@@ -1,0 +1,171 @@
+{
+  "started_utc": "2026-11-04T15:17:13.955400+00:00",
+  "status": "passed",
+  "validation_scope": "Real FamDB 3.0.0, pinned official Dfam 4.0 root and curated-consensus data, actual application preparation helper, real BLAST makeblastdb version-4 indexes; not an exact-container or end-to-end RepeatClassifier execution.",
+  "no_stubs_used": true,
+  "source_and_data": {
+    "created_utc": "2026-11-04T15:15:07.610004+00:00",
+    "inputs": [
+      {
+        "url": "https://github.com/Dfam-consortium/FamDB/archive/refs/tags/3.0.0.tar.gz",
+        "path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/downloads/FamDB-3.0.0.tar.gz",
+        "sha256": "cad4652696cbd6b3444ef1ea008764e4807eba503410bf24357c4505a5ddb8d4",
+        "size_bytes": 1344717,
+        "reused_verified_download": false,
+        "source_path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/source/FamDB-3.0.0"
+      },
+      {
+        "url": "https://www.dfam.org/releases/Dfam_4.0/families/FamDB/dfam40.0.h5.gz",
+        "path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/downloads/dfam40.0.h5.gz",
+        "sha256": "bd36979e0500e4fce5e11f4c18ffc09ecb4511626b1028fb6da7bb005cc3fbb3",
+        "size_bytes": 60708386,
+        "reused_verified_download": false,
+        "decompressed_path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/data/dfam40.0.h5",
+        "decompressed_size_bytes": 447531894,
+        "decompressed_sha256": "4cdb3d571126de3061d61c9e79d0ffcf0b1d9dc1d3c555bf9bcb8db695efa91a"
+      },
+      {
+        "url": "https://www.dfam.org/releases/Dfam_4.0/families/FamDB/dfam40.curated.consensus.0.h5.gz",
+        "path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/downloads/dfam40.curated.consensus.0.h5.gz",
+        "sha256": "6d7452452a561e8609af3c71bc2519dcfde7bbaf504da5775df509819ede0a01",
+        "size_bytes": 28260067,
+        "reused_verified_download": false,
+        "decompressed_path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/data/dfam40.curated.consensus.0.h5",
+        "decompressed_size_bytes": 155463080,
+        "decompressed_sha256": "ce50a75fe90a5481864cd87792a80564667a4e7f373322730a42a7b737b8bbdd"
+      }
+    ]
+  },
+  "blast_package": {
+    "url": "https://deb.debian.org/debian/pool/main/n/ncbi-blast+/ncbi-blast+_2.12.0+ds-3+b1_amd64.deb",
+    "path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/downloads/ncbi-blast+_2.12.0+ds-3+b1_amd64.deb",
+    "sha256": "b13b88df78836c9ea80a4ebb4c92c3cb75b3a5175258e8375b6e5851ff487caf",
+    "size_bytes": 11923644
+  },
+  "blast_dependencies": [
+    {
+      "url": "https://deb.debian.org/debian/pool/main/l/lmdb/liblmdb0_0.9.24-1_amd64.deb",
+      "path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/downloads/liblmdb0_0.9.24-1_amd64.deb",
+      "sha256": "126d5d9d645dbe4e60c63c55160f3db31372bc7f6351d8b4480a51b40c551ff6",
+      "size_bytes": 44996
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/m/mbedtls/libmbedtls14_2.28.3-1_amd64.deb",
+      "path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/downloads/libmbedtls14_2.28.3-1_amd64.deb",
+      "sha256": "621ddfb85c668a86d755fae7bb0f31f00d83e4456c8171f9da7445a54b04da9c",
+      "size_bytes": 163324
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/m/mbedtls/libmbedx509-1_2.28.3-1_amd64.deb",
+      "path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/downloads/libmbedx509-1_2.28.3-1_amd64.deb",
+      "sha256": "3377b6bedec2882b9fefeb0ef960ad4dc372939854d76adf761ba70e71d35c3b",
+      "size_bytes": 128084
+    }
+  ],
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "python_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "preparation_helper": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_fix/GUDA_nextflow_pipeline/bin/guda_prepare_famdb.py",
+  "preparation_helper_sha256": "52ea29dbbbd298fd245fcd222750db6117be5af3b020f4893186f974ff8d00ea",
+  "prepared_resources": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/prepared_resources",
+  "famdb_help": {
+    "exit_code": 0,
+    "output": "usage: famdb.py [-h] [-l LOG_LEVEL] [-i DB_DIR] [-e EXCLUDE_FILES]\n                {info,names,lineage,check,families,family,append} ...\n\nThis is famdb.py version 3.0.0.\n\nexample commands, including the most commonly used options:\n\n  famdb.py [-i DB_DIR] info\n    Prints information about the file including database name and date.\n\n  famdb.py [-i DB_DIR] names 'mus' | head\n    Prints taxonomy nodes that include 'mus', and the corresponding IDs.\n    The IDs and names are stored in the FamDB file, and are based\n    on the NCBI taxonomy database (https://www.ncbi.nlm.nih.gov/taxonomy).\n\n  famdb.py [-i DB_DIR] lineage -ad 'Homo sapiens'\n  famdb.py [-i DB_DIR] lineage -ad --format totals 9606\n    Prints a taxonomic tree including the given clade and optionally ancestors\n    and/or descendants, with the number of repeats indicated at each level of\n    the hierarchy. With the 'totals' format, prints the number of matching\n    ancestral and lineage-specific entries.\n\n  famdb.py [-i DB_DIR] family --format fasta_acc MIR3\n    Exports a single family from the database in one of several formats.\n\n  famdb.py [-i DB_DIR] families -f embl_meta -ad --curated 'Drosophila melanogaster'\n  famdb.py [-i DB_DIR] families -f hmm -ad --curated --class LTR 7227\n    Searches and exports multiple families from the database, in one of several formats.\n\noptions:\n  -h, --help            show this help message and exit\n  -l LOG_LEVEL, --log_level LOG_LEVEL\n  -i DB_DIR, --db_dir DB_DIR\n                        specifies the directory to query\n  -e EXCLUDE_FILES, --exclude_files EXCLUDE_FILES\n                        exclude specific files, in the form -e X, or -e X,Y,Z\n                        for multiple files. 0 has no effect\n\nsubcommands:\n  Specifies the kind of query to perform.\n  For more information on all the possible options for a command, add the --help option after it:\n  famdb.py families --help\n\n  {info,names,lineage,check,families,family,append}\n"
+  },
+  "makeblastdb_version": {
+    "exit_code": 0,
+    "output": "makeblastdb: 2.12.0+\n Package: blast 2.12.0, build Feb 17 2022 10:04:48\n"
+  },
+  "python_dependencies": {
+    "exit_code": 0,
+    "output": "{\"h5py\": \"3.16.0\", \"numpy\": \"2.5.4\"}\n"
+  },
+  "prepare_command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_fix/GUDA_nextflow_pipeline/bin/guda_prepare_famdb.py",
+    "--data-dir",
+    "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/data",
+    "--output",
+    "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/prepared_resources"
+  ],
+  "prepare_exit_code": 0,
+  "prepare_elapsed_seconds": 61.822,
+  "prepared_manifest": {
+    "schema_version": 1,
+    "dfam_release": "Dfam_4.0",
+    "dfam_version": "4.0",
+    "famdb_format_version": "3.0.0",
+    "famdb_data": "famdb",
+    "reference_cache": "reference_cache",
+    "source_kind": "user-provided-data",
+    "source_url": null,
+    "official_compressed_sha256": null,
+    "created_utc": "2026-11-04T15:18:15.797750+00:00",
+    "data_files": [
+      {
+        "name": "dfam40.0.h5",
+        "size_bytes": 447531894,
+        "sha256": "4cdb3d571126de3061d61c9e79d0ffcf0b1d9dc1d3c555bf9bcb8db695efa91a"
+      },
+      {
+        "name": "dfam40.curated.consensus.0.h5",
+        "size_bytes": 155463080,
+        "sha256": "ce50a75fe90a5481864cd87792a80564667a4e7f373322730a42a7b737b8bbdd"
+      }
+    ],
+    "reference_files": [
+      {
+        "name": "reference_cache/PROT-Dfam_4.0/repeatpeps.lib",
+        "sha256": "6b662d40bcb8c59e9c759d8ca6a07358368cf7c3c36807e8d27fef1001d480d2",
+        "size_bytes": 17979786
+      },
+      {
+        "name": "reference_cache/CONS-Dfam_4.0/reference.fa",
+        "sha256": "f5b5aee867f629b58446adb3a5c3b1f74d7e427e969d1933c94890f5eb99c8e3",
+        "size_bytes": 65216058
+      }
+    ],
+    "protein_count": 18011,
+    "consensus_count": 30659
+  },
+  "runner_sha256": "3a4a27ae6a27791d83341e11cce054dc8ca49a35c738e10f822b7117498cdcb2",
+  "runner_read_manifest": "passed",
+  "references": {
+    "proteins": {
+      "path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/prepared_resources/reference_cache/PROT-Dfam_4.0/repeatpeps.lib",
+      "size_bytes": 17979786,
+      "sha256": "6b662d40bcb8c59e9c759d8ca6a07358368cf7c3c36807e8d27fef1001d480d2",
+      "sequence_count": 18011,
+      "residue_count": 16150283,
+      "duplicate_complete_id_count": 0,
+      "duplicate_base_id_count": 0,
+      "duplicate_base_id_examples": [],
+      "runner_fasta_records": {
+        "status": "passed",
+        "record_count": 18011
+      },
+      "blastdbcmd_info": {
+        "exit_code": 0,
+        "output": "Database: /workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/prepared_resources/reference_cache/PROT-Dfam_4.0/repeatpeps.lib\n\t18,011 sequences; 16,150,283 total residues\n\nDate: Nov 4, 2026  9:17 AM\tLongest sequence: 4,298 residues\n\nBLASTDB Version: 4\n\nVolumes:\n\t/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/prepared_resources/reference_cache/PROT-Dfam_4.0/repeatpeps.lib\n"
+      }
+    },
+    "consensus": {
+      "path": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/prepared_resources/reference_cache/CONS-Dfam_4.0/reference.fa",
+      "size_bytes": 65216058,
+      "sha256": "f5b5aee867f629b58446adb3a5c3b1f74d7e427e969d1933c94890f5eb99c8e3",
+      "sequence_count": 30659,
+      "residue_count": 62657261,
+      "duplicate_complete_id_count": 0,
+      "duplicate_base_id_count": 0,
+      "duplicate_base_id_examples": [],
+      "runner_fasta_records": {
+        "status": "passed",
+        "record_count": 30659
+      },
+      "blastdbcmd_info": {
+        "exit_code": 0,
+        "output": "Database: /workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/prepared_resources/reference_cache/CONS-Dfam_4.0/reference.fa\n\t30,659 sequences; 62,657,261 total bases\n\nDate: Nov 4, 2026  9:18 AM\tLongest sequence: 33,619 bases\n\nBLASTDB Version: 4\n\nVolumes:\n\t/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/real_famdb/prepared_resources/reference_cache/CONS-Dfam_4.0/reference.fa\n"
+      }
+    }
+  },
+  "finished_utc": "2026-11-04T15:18:17.873070+00:00"
+}

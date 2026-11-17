@@ -1,0 +1,71 @@
+{
+  "case": "final_classification",
+  "run": "initial",
+  "nextflow_version": "26.10.4",
+  "parser": "v2",
+  "exit_code": 0,
+  "kind": "real full-main workflow and real Python helpers; synthetic H5 and mocked bioinformatics executables",
+  "source_changed_during_run": false,
+  "metrics_enabled": true,
+  "process_counts": {
+    "CHECK_INPUTS": 1,
+    "RECORD_PARAMS": 1,
+    "FLYE": 1,
+    "RAVEN": 1,
+    "ASSEMBLY_STATS": 2,
+    "QUAST_BEFORE_COMBINE_NOREF": 1,
+    "DFAM_SETUP": 2,
+    "REPEATMODELER2": 2
+  },
+  "successful_process_counts": {
+    "CHECK_INPUTS": 1,
+    "RECORD_PARAMS": 1,
+    "FLYE": 1,
+    "RAVEN": 1,
+    "ASSEMBLY_STATS": 2,
+    "QUAST_BEFORE_COMBINE_NOREF": 1,
+    "DFAM_SETUP": 1,
+    "REPEATMODELER2": 2
+  },
+  "statuses": {
+    "COMPLETED": 10,
+    "FAILED": 1
+  },
+  "trace_rows": 11,
+  "classified_assemblies": 2,
+  "skip_repeatmasker": true,
+  "shared_resource_directory": true,
+  "libdir_and_done_staging_conflict": false,
+  "input_basename_collision_avoided": true,
+  "bundled_helpers_in_cache_hash": true,
+  "bundled_helper_hash_entries": {
+    "guda_prepare_famdb.py": "1110a8b212517a663fab30f68241e3b9",
+    "guda_repeatmodeler.py": "9a9d9b76a524ed73c1a08d45a57aca37"
+  },
+  "staging": [
+    {
+      "process": "REPEATMODELER2 (tiny_long:flye:repeatmodeler)",
+      "workdir": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/cd/1828e3e982017670eb653125f4e25b",
+      "libdir_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/e0/bddd8fd9a819847fd798317c1be38f/RM_Libraries",
+      "marker_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/e0/bddd8fd9a819847fd798317c1be38f/RM_Libraries/.dfam_setup_done"
+    },
+    {
+      "process": "REPEATMODELER2 (tiny_long:raven:repeatmodeler)",
+      "workdir": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/7a/b2854d896ecab3e9384a35a9a68710",
+      "libdir_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/e0/bddd8fd9a819847fd798317c1be38f/RM_Libraries",
+      "marker_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/final_classification/work/e0/bddd8fd9a819847fd798317c1be38f/RM_Libraries/.dfam_setup_done"
+    }
+  ],
+  "classification_preflight_before_discovery": true,
+  "environment_retry": {
+    "process": "DFAM_SETUP",
+    "failed_attempt": 1,
+    "successful_attempt": 2,
+    "failed_exit": 143,
+    "task_runtime_before_monitor_hang": "288ms",
+    "wrapper_timeout": "2m",
+    "helper_completed_and_produced_resources": true,
+    "note": "The workspace ps/resource-metrics monitor lingered after the helper completed; Nextflow timed out the wrapper and the next attempt completed. This is recorded separately from application/tool validation. Metrics are disabled only in the final resume harness."
+  },
+  "resume_report": "validation_resume.json"
+}

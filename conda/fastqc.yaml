@@ -1,4 +1,4 @@
 name: fastqc
 channels: [conda-forge, bioconda]
 dependencies:
-  - fastqc=0.12.1
+  - fastqc=0.13.0=hdfd78af_0

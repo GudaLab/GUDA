@@ -1,0 +1,59 @@
+{
+  "case": "masking",
+  "run": "initial",
+  "nextflow_version": "26.10.4",
+  "parser": "v2",
+  "exit_code": 0,
+  "kind": "real full-main workflow and real Python helpers; synthetic H5 and mocked bioinformatics executables",
+  "process_counts": {
+    "CHECK_INPUTS": 1,
+    "DFAM_SETUP": 1,
+    "RECORD_PARAMS": 1,
+    "RAVEN": 1,
+    "FLYE": 1,
+    "ASSEMBLY_STATS": 2,
+    "REPEATMODELER2": 2,
+    "QUAST_BEFORE_COMBINE_NOREF": 1,
+    "REPEATMASKER_SOFTMASK": 2,
+    "QUAST_AFTER_COMBINE_NOREF": 1
+  },
+  "statuses": {
+    "COMPLETED": 13
+  },
+  "trace_rows": 13,
+  "classified_assemblies": 2,
+  "masked_assemblies": 2,
+  "libdir_and_done_staging_conflict": false,
+  "staging": [
+    {
+      "process": "REPEATMODELER2 (tiny_long:raven:repeatmodeler)",
+      "workdir": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/f2/0d2e8daefd9874f8af1c704bb1deb2",
+      "libdir_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/0d/ea11e7172cfdd9b8d74da24a64ef9d/RM_Libraries",
+      "marker_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/0d/ea11e7172cfdd9b8d74da24a64ef9d/RM_Libraries/.dfam_setup_done"
+    },
+    {
+      "process": "REPEATMODELER2 (tiny_long:flye:repeatmodeler)",
+      "workdir": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/b2/07e6054427d359cfe1023b4a69e743",
+      "libdir_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/0d/ea11e7172cfdd9b8d74da24a64ef9d/RM_Libraries",
+      "marker_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/0d/ea11e7172cfdd9b8d74da24a64ef9d/RM_Libraries/.dfam_setup_done"
+    },
+    {
+      "process": "REPEATMASKER_SOFTMASK (tiny_long:flye:repeatmasker)",
+      "workdir": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/11/1bc674d8f93fe9d1525e97e0b58fd7",
+      "libdir_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/0d/ea11e7172cfdd9b8d74da24a64ef9d/RM_Libraries",
+      "marker_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/0d/ea11e7172cfdd9b8d74da24a64ef9d/RM_Libraries/.dfam_setup_done"
+    },
+    {
+      "process": "REPEATMASKER_SOFTMASK (tiny_long:raven:repeatmasker)",
+      "workdir": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/d0/c3b1989649ebdf2d8fbdf1049b415e",
+      "libdir_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/0d/ea11e7172cfdd9b8d74da24a64ef9d/RM_Libraries",
+      "marker_link": "/workspace/scratch/a1b2f0e3a2c6/repeatmodeler_validation/masking/work/0d/ea11e7172cfdd9b8d74da24a64ef9d/RM_Libraries/.dfam_setup_done"
+    }
+  ],
+  "source_changed_during_run": true,
+  "concurrent_changed_source_files": [
+    "nextflow.config"
+  ],
+  "source_change_note": "The Dfam parts comment was updated during this run. Main, repeat module, and Python helper hashes were unchanged at task completion. Later bare-command/input-staging changes are covered by the final classification/resume pair.",
+  "source_hash_snapshot": "sources_initial.json"
+}

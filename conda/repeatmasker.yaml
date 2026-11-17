@@ -3,7 +3,7 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - repeatmasker=4.2.2
+  - repeatmasker=4.2.4=pl5321hdfd78af_0
   - rmblast
   - wget
   - pigz

@@ -1,0 +1,1186 @@
+{
+  "requested_tags": 21,
+  "config_checks": [
+    {
+      "file": "nextflow.config",
+      "tool": "nanoplot",
+      "expected": "docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "observed": "docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "quast",
+      "expected": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "observed": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "fastqc",
+      "expected": "docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "observed": "docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "fastp",
+      "expected": "docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0",
+      "observed": "docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "spades",
+      "expected": "docker://quay.io/biocontainers/spades:4.3.0--hde4eca7_2",
+      "observed": "docker://quay.io/biocontainers/spades:4.3.0--hde4eca7_2",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "soapdenovo2",
+      "expected": "docker://quay.io/biocontainers/soapdenovo2:2.40--0",
+      "observed": "docker://quay.io/biocontainers/soapdenovo2:2.40--0",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "abyss",
+      "expected": "docker://quay.io/biocontainers/abyss:2.3.10--h4a2768f_3",
+      "observed": "docker://quay.io/biocontainers/abyss:2.3.10--h4a2768f_3",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "masurca",
+      "expected": "docker://quay.io/biocontainers/masurca:4.1.4--ha5bb246_2",
+      "observed": "docker://quay.io/biocontainers/masurca:4.1.4--ha5bb246_2",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "velvet",
+      "expected": "docker://quay.io/biocontainers/velvet:1.2.10--h577a1d6_9",
+      "observed": "docker://quay.io/biocontainers/velvet:1.2.10--h577a1d6_9",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "chopper",
+      "expected": "docker://quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0",
+      "observed": "docker://quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "gffread",
+      "expected": "docker://quay.io/biocontainers/gffread:0.12.9--hf426362_0",
+      "observed": "docker://quay.io/biocontainers/gffread:0.12.9--hf426362_0",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "raven",
+      "expected": "docker://quay.io/biocontainers/raven-assembler:1.8.3--h5ca1c30_3",
+      "observed": "docker://quay.io/biocontainers/raven-assembler:1.8.3--h5ca1c30_3",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "canu",
+      "expected": "docker://quay.io/biocontainers/canu:2.3--h636b4d1_3",
+      "observed": "docker://quay.io/biocontainers/canu:2.3--h636b4d1_3",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "busco",
+      "expected": "docker://quay.io/biocontainers/busco:6.1.0--pyhdfd78af_2",
+      "observed": "docker://quay.io/biocontainers/busco:6.1.0--pyhdfd78af_2",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "augustus",
+      "expected": "docker://quay.io/biocontainers/augustus:3.5.0--pl5321h5653ebf_10",
+      "observed": "docker://quay.io/biocontainers/augustus:3.5.0--pl5321h5653ebf_10",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "multiqc",
+      "expected": "docker://quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2",
+      "observed": "docker://quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "repeatmodeler",
+      "expected": "docker://quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0",
+      "observed": "docker://quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "repeatmasker",
+      "expected": "docker://quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0",
+      "observed": "docker://quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "flye",
+      "expected": "docker://quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1",
+      "observed": "docker://quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "shasta",
+      "expected": "docker://quay.io/biocontainers/shasta:0.14.0--h9948957_0",
+      "observed": "docker://quay.io/biocontainers/shasta:0.14.0--h9948957_0",
+      "passed": true
+    },
+    {
+      "file": "nextflow.config",
+      "tool": "nextdenovo",
+      "expected": "docker://quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7",
+      "observed": "docker://quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "nanoplot",
+      "expected": "quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "observed": "quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "quast",
+      "expected": "quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "observed": "quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "fastqc",
+      "expected": "quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "observed": "quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "fastp",
+      "expected": "quay.io/biocontainers/fastp:1.4.0--h43da1c4_0",
+      "observed": "quay.io/biocontainers/fastp:1.4.0--h43da1c4_0",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "spades",
+      "expected": "quay.io/biocontainers/spades:4.3.0--hde4eca7_2",
+      "observed": "quay.io/biocontainers/spades:4.3.0--hde4eca7_2",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "soapdenovo2",
+      "expected": "quay.io/biocontainers/soapdenovo2:2.40--0",
+      "observed": "quay.io/biocontainers/soapdenovo2:2.40--0",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "abyss",
+      "expected": "quay.io/biocontainers/abyss:2.3.10--h4a2768f_3",
+      "observed": "quay.io/biocontainers/abyss:2.3.10--h4a2768f_3",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "masurca",
+      "expected": "quay.io/biocontainers/masurca:4.1.4--ha5bb246_2",
+      "observed": "quay.io/biocontainers/masurca:4.1.4--ha5bb246_2",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "velvet",
+      "expected": "quay.io/biocontainers/velvet:1.2.10--h577a1d6_9",
+      "observed": "quay.io/biocontainers/velvet:1.2.10--h577a1d6_9",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "chopper",
+      "expected": "quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0",
+      "observed": "quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "gffread",
+      "expected": "quay.io/biocontainers/gffread:0.12.9--hf426362_0",
+      "observed": "quay.io/biocontainers/gffread:0.12.9--hf426362_0",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "raven",
+      "expected": "quay.io/biocontainers/raven-assembler:1.8.3--h5ca1c30_3",
+      "observed": "quay.io/biocontainers/raven-assembler:1.8.3--h5ca1c30_3",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "canu",
+      "expected": "quay.io/biocontainers/canu:2.3--h636b4d1_3",
+      "observed": "quay.io/biocontainers/canu:2.3--h636b4d1_3",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "busco",
+      "expected": "quay.io/biocontainers/busco:6.1.0--pyhdfd78af_2",
+      "observed": "quay.io/biocontainers/busco:6.1.0--pyhdfd78af_2",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "augustus",
+      "expected": "quay.io/biocontainers/augustus:3.5.0--pl5321h5653ebf_10",
+      "observed": "quay.io/biocontainers/augustus:3.5.0--pl5321h5653ebf_10",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "multiqc",
+      "expected": "quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2",
+      "observed": "quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "repeatmodeler",
+      "expected": "quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0",
+      "observed": "quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "repeatmasker",
+      "expected": "quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0",
+      "observed": "quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "flye",
+      "expected": "quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1",
+      "observed": "quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "shasta",
+      "expected": "quay.io/biocontainers/shasta:0.14.0--h9948957_0",
+      "observed": "quay.io/biocontainers/shasta:0.14.0--h9948957_0",
+      "passed": true
+    },
+    {
+      "file": "custom_docker.config",
+      "tool": "nextdenovo",
+      "expected": "quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7",
+      "observed": "quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7",
+      "passed": true
+    }
+  ],
+  "assets": [
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "nanoplot",
+      "expected": "docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "quast",
+      "expected": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "fastqc",
+      "expected": "docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "fastp",
+      "expected": "docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "spades",
+      "expected": "docker://quay.io/biocontainers/spades:4.3.0--hde4eca7_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "soapdenovo2",
+      "expected": "docker://quay.io/biocontainers/soapdenovo2:2.40--0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "abyss",
+      "expected": "docker://quay.io/biocontainers/abyss:2.3.10--h4a2768f_3",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "masurca",
+      "expected": "docker://quay.io/biocontainers/masurca:4.1.4--ha5bb246_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "velvet",
+      "expected": "docker://quay.io/biocontainers/velvet:1.2.10--h577a1d6_9",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "chopper",
+      "expected": "docker://quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "gffread",
+      "expected": "docker://quay.io/biocontainers/gffread:0.12.9--hf426362_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "raven",
+      "expected": "docker://quay.io/biocontainers/raven-assembler:1.8.3--h5ca1c30_3",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "canu",
+      "expected": "docker://quay.io/biocontainers/canu:2.3--h636b4d1_3",
+      "present": false
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "busco",
+      "expected": "docker://quay.io/biocontainers/busco:6.1.0--pyhdfd78af_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "augustus",
+      "expected": "docker://quay.io/biocontainers/augustus:3.5.0--pl5321h5653ebf_10",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "multiqc",
+      "expected": "docker://quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "repeatmodeler",
+      "expected": "docker://quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "repeatmasker",
+      "expected": "docker://quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "flye",
+      "expected": "docker://quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "shasta",
+      "expected": "docker://quay.io/biocontainers/shasta:0.14.0--h9948957_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_apptainer.txt",
+      "tool": "nextdenovo",
+      "expected": "docker://quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "nanoplot",
+      "expected": "quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "quast",
+      "expected": "quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "fastqc",
+      "expected": "quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "fastp",
+      "expected": "quay.io/biocontainers/fastp:1.4.0--h43da1c4_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "spades",
+      "expected": "quay.io/biocontainers/spades:4.3.0--hde4eca7_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "soapdenovo2",
+      "expected": "quay.io/biocontainers/soapdenovo2:2.40--0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "abyss",
+      "expected": "quay.io/biocontainers/abyss:2.3.10--h4a2768f_3",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "masurca",
+      "expected": "quay.io/biocontainers/masurca:4.1.4--ha5bb246_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "velvet",
+      "expected": "quay.io/biocontainers/velvet:1.2.10--h577a1d6_9",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "chopper",
+      "expected": "quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "gffread",
+      "expected": "quay.io/biocontainers/gffread:0.12.9--hf426362_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "raven",
+      "expected": "quay.io/biocontainers/raven-assembler:1.8.3--h5ca1c30_3",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "canu",
+      "expected": "quay.io/biocontainers/canu:2.3--h636b4d1_3",
+      "present": false
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "busco",
+      "expected": "quay.io/biocontainers/busco:6.1.0--pyhdfd78af_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "augustus",
+      "expected": "quay.io/biocontainers/augustus:3.5.0--pl5321h5653ebf_10",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "multiqc",
+      "expected": "quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "repeatmodeler",
+      "expected": "quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "repeatmasker",
+      "expected": "quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "flye",
+      "expected": "quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "shasta",
+      "expected": "quay.io/biocontainers/shasta:0.14.0--h9948957_0",
+      "present": true
+    },
+    {
+      "file": "assets/containers_docker.txt",
+      "tool": "nextdenovo",
+      "expected": "quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7",
+      "present": true
+    }
+  ],
+  "main_fallbacks": [
+    {
+      "file": "main.nf",
+      "line": 325,
+      "tool": "nanoplot",
+      "observed": "docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "expected": "docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 378,
+      "tool": "nanoplot",
+      "observed": "docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "expected": "docker://quay.io/biocontainers/nanoplot:1.48.0--pyhdfd78af_1",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 425,
+      "tool": "fastqc",
+      "observed": "docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "expected": "docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 474,
+      "tool": "fastqc",
+      "observed": "docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "expected": "docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 518,
+      "tool": "fastp",
+      "observed": "docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0",
+      "expected": "docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 606,
+      "tool": "spades",
+      "observed": "docker://quay.io/biocontainers/spades:4.3.0--hde4eca7_2",
+      "expected": "docker://quay.io/biocontainers/spades:4.3.0--hde4eca7_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 651,
+      "tool": "soapdenovo2",
+      "observed": "docker://quay.io/biocontainers/soapdenovo2:2.40--0",
+      "expected": "docker://quay.io/biocontainers/soapdenovo2:2.40--0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 773,
+      "tool": "abyss",
+      "observed": "docker://quay.io/biocontainers/abyss:2.3.10--h4a2768f_3",
+      "expected": "docker://quay.io/biocontainers/abyss:2.3.10--h4a2768f_3",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 853,
+      "tool": "masurca",
+      "observed": "docker://quay.io/biocontainers/masurca:4.1.4--ha5bb246_2",
+      "expected": "docker://quay.io/biocontainers/masurca:4.1.4--ha5bb246_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 878,
+      "tool": "velvet",
+      "observed": "docker://quay.io/biocontainers/velvet:1.2.10--h577a1d6_9",
+      "expected": "docker://quay.io/biocontainers/velvet:1.2.10--h577a1d6_9",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 953,
+      "tool": "chopper",
+      "observed": "docker://quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0",
+      "expected": "docker://quay.io/biocontainers/chopper:0.15.0--h7f49ad2_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1828,
+      "tool": "quast",
+      "observed": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "expected": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1866,
+      "tool": "quast",
+      "observed": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "expected": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1906,
+      "tool": "quast",
+      "observed": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "expected": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1944,
+      "tool": "quast",
+      "observed": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "expected": "docker://quay.io/biocontainers/quast:5.3.0--py313pl5321h5ca1c30_2",
+      "passed": true
+    }
+  ],
+  "conda_references": [
+    {
+      "file": "main.nf",
+      "line": 324,
+      "env_dir": "nanoplot-1.48.0-pyhdfd78af_1",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 377,
+      "env_dir": "nanoplot-1.48.0-pyhdfd78af_1",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 424,
+      "env_dir": "fastqc-0.13.0-hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 473,
+      "env_dir": "fastqc-0.13.0-hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 517,
+      "env_dir": "fastp-1.4.0-h43da1c4_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 605,
+      "env_dir": "spades-4.3.0-hde4eca7_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 650,
+      "env_dir": "soapdenovo2-2.40",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 772,
+      "env_dir": "abyss-2.3.10-h4a2768f_3",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 852,
+      "env_dir": "masurca-4.1.4-ha5bb246_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 877,
+      "env_dir": "velvet-1.2.10",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 951,
+      "env_dir": "chopper-0.15.0-h7f49ad2_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1225,
+      "env_dir": "flye-2.9.6-py313h7fbb527_1",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1272,
+      "env_dir": "raven-1.8.3",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1307,
+      "env_dir": "shasta-0.14.0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1362,
+      "env_dir": "nextdenovo-2.5.2-py311hc29ee83_7",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1416,
+      "env_dir": "wtdbg2-2.5",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1515,
+      "env_dir": "busco-6.1.0-pyhdfd78af_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1554,
+      "env_dir": "busco-6.1.0-pyhdfd78af_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1593,
+      "env_dir": "busco-6.1.0-pyhdfd78af_2",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1633,
+      "env_dir": "augustus-3.5.0-pl5321h5653ebf_10",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1696,
+      "env_dir": "augustus-3.5.0-pl5321h5653ebf_10",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1757,
+      "env_dir": "gffread-0.12.9-hf426362_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1792,
+      "env_dir": "gffread-0.12.9-hf426362_0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1827,
+      "env_dir": "quast-5.3.0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1865,
+      "env_dir": "quast-5.3.0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1905,
+      "env_dir": "quast-5.3.0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 1943,
+      "env_dir": "quast-5.3.0",
+      "passed": true
+    },
+    {
+      "file": "main.nf",
+      "line": 2097,
+      "env_dir": "multiqc-1.35-pyhdfd78af_2",
+      "passed": true
+    },
+    {
+      "file": "modules/repeats.nf",
+      "line": 67,
+      "env_dir": "repeatmasker-4.2.4-pl5321hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "modules/repeats.nf",
+      "line": 192,
+      "env_dir": "repeatmodeler-2.0.9-pl5321hdfd78af_0",
+      "passed": true
+    },
+    {
+      "file": "modules/repeats.nf",
+      "line": 287,
+      "env_dir": "repeatmasker-4.2.4-pl5321hdfd78af_0",
+      "passed": true
+    }
+  ],
+  "conda_packages": [
+    {
+      "tool": "abyss",
+      "version": "2.3.10",
+      "yaml": "conda/abyss.yaml",
+      "env_dir": "abyss-2.3.10-h4a2768f_3",
+      "package_spec": "abyss=2.3.10=h4a2768f_3",
+      "expected_version": "2.3.10",
+      "expected_build": "h4a2768f_3",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "augustus",
+      "version": "3.5.0",
+      "yaml": "conda/augustus.yaml",
+      "env_dir": "augustus-3.5.0-pl5321h5653ebf_10",
+      "package_spec": "augustus=3.5.0=pl5321h5653ebf_10",
+      "expected_version": "3.5.0",
+      "expected_build": "pl5321h5653ebf_10",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "busco",
+      "version": "6.1.0",
+      "yaml": "conda/busco.yaml",
+      "env_dir": "busco-6.1.0-pyhdfd78af_2",
+      "package_spec": "busco=6.1.0=pyhdfd78af_2",
+      "expected_version": "6.1.0",
+      "expected_build": "pyhdfd78af_2",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "chopper",
+      "version": "0.15.0",
+      "yaml": "conda/chopper.yaml",
+      "env_dir": "chopper-0.15.0-h7f49ad2_0",
+      "package_spec": "chopper=0.15.0=h7f49ad2_0",
+      "expected_version": "0.15.0",
+      "expected_build": "h7f49ad2_0",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "fastp",
+      "version": "1.4.0",
+      "yaml": "conda/fastp.yaml",
+      "env_dir": "fastp-1.4.0-h43da1c4_0",
+      "package_spec": "fastp=1.4.0=h43da1c4_0",
+      "expected_version": "1.4.0",
+      "expected_build": "h43da1c4_0",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "fastqc",
+      "version": "0.13.0",
+      "yaml": "conda/fastqc.yaml",
+      "env_dir": "fastqc-0.13.0-hdfd78af_0",
+      "package_spec": "fastqc=0.13.0=hdfd78af_0",
+      "expected_version": "0.13.0",
+      "expected_build": "hdfd78af_0",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "flye",
+      "version": "2.9.6",
+      "yaml": "conda/flye.yaml",
+      "env_dir": "flye-2.9.6-py313h7fbb527_1",
+      "package_spec": "flye=2.9.6=py313h7fbb527_1",
+      "expected_version": "2.9.6",
+      "expected_build": "py313h7fbb527_1",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "gffread",
+      "version": "0.12.9",
+      "yaml": "conda/gffread.yaml",
+      "env_dir": "gffread-0.12.9-hf426362_0",
+      "package_spec": "gffread=0.12.9=hf426362_0",
+      "expected_version": "0.12.9",
+      "expected_build": "hf426362_0",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "masurca",
+      "version": "4.1.4",
+      "yaml": "conda/masurca.yaml",
+      "env_dir": "masurca-4.1.4-ha5bb246_2",
+      "package_spec": "masurca=4.1.4=ha5bb246_2",
+      "expected_version": "4.1.4",
+      "expected_build": "ha5bb246_2",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "multiqc",
+      "version": "1.35",
+      "yaml": "conda/multiqc.yaml",
+      "env_dir": "multiqc-1.35-pyhdfd78af_2",
+      "package_spec": "multiqc=1.35=pyhdfd78af_2",
+      "expected_version": "1.35",
+      "expected_build": "pyhdfd78af_2",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "nanoplot",
+      "version": "1.48.0",
+      "yaml": "conda/nanoplot.yaml",
+      "env_dir": "nanoplot-1.48.0-pyhdfd78af_1",
+      "package_spec": "nanoplot=1.48.0=pyhdfd78af_1",
+      "expected_version": "1.48.0",
+      "expected_build": "pyhdfd78af_1",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "nextdenovo",
+      "version": "2.5.2",
+      "yaml": "conda/nextdenovo.yaml",
+      "env_dir": "nextdenovo-2.5.2-py311hc29ee83_7",
+      "package_spec": "nextdenovo=2.5.2=py311hc29ee83_7",
+      "expected_version": "2.5.2",
+      "expected_build": "py311hc29ee83_7",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "quast",
+      "version": "5.3.0",
+      "yaml": "conda/quast.yaml",
+      "env_dir": "quast-5.3.0",
+      "package_spec": "quast=5.3.0",
+      "expected_version": "5.3.0",
+      "expected_build": "py313pl5321h5ca1c30_2",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "tool": "raven",
+      "version": "1.8.3",
+      "yaml": "conda/raven.yaml",
+      "env_dir": "raven-1.8.3",
+      "package_spec": "raven-assembler=1.8.3",
+      "expected_version": "1.8.3",
+      "expected_build": "h5ca1c30_3",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "tool": "repeatmasker",
+      "version": "4.2.4",
+      "yaml": "conda/repeatmasker.yaml",
+      "env_dir": "repeatmasker-4.2.4-pl5321hdfd78af_0",
+      "package_spec": "repeatmasker=4.2.4=pl5321hdfd78af_0",
+      "expected_version": "4.2.4",
+      "expected_build": "pl5321hdfd78af_0",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "repeatmodeler",
+      "version": "2.0.9",
+      "yaml": "conda/repeatmodeler.yaml",
+      "env_dir": "repeatmodeler-2.0.9-pl5321hdfd78af_0",
+      "package_spec": "repeatmodeler=2.0.9=pl5321hdfd78af_0",
+      "expected_version": "2.0.9",
+      "expected_build": "pl5321hdfd78af_0",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "shasta",
+      "version": "0.14.0",
+      "yaml": "conda/shasta.yaml",
+      "env_dir": "shasta-0.14.0",
+      "package_spec": "shasta=0.14.0",
+      "expected_version": "0.14.0",
+      "expected_build": "h9948957_0",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "tool": "soapdenovo2",
+      "version": "2.40",
+      "yaml": "conda/soapdenovo2.yaml",
+      "env_dir": "soapdenovo2-2.40",
+      "package_spec": "soapdenovo2=2.40",
+      "expected_version": "2.40",
+      "expected_build": "0",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "tool": "spades",
+      "version": "4.3.0",
+      "yaml": "conda/spades.yaml",
+      "env_dir": "spades-4.3.0-hde4eca7_2",
+      "package_spec": "spades=4.3.0=hde4eca7_2",
+      "expected_version": "4.3.0",
+      "expected_build": "hde4eca7_2",
+      "version_match": true,
+      "build_status": "matched"
+    },
+    {
+      "tool": "velvet",
+      "version": "1.2.10",
+      "yaml": "conda/velvet.yaml",
+      "env_dir": "velvet-1.2.10",
+      "package_spec": "velvet=1.2.10",
+      "expected_version": "1.2.10",
+      "expected_build": "h577a1d6_9",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "tool": "wtdbg2",
+      "version": "2.5",
+      "yaml": "conda/wtdbg2.yaml",
+      "env_dir": "wtdbg2-2.5",
+      "package_spec": "wtdbg=2.5",
+      "expected_version": "2.5",
+      "expected_build": "h577a1d6_6",
+      "version_match": true,
+      "build_status": "unpinned"
+    }
+  ],
+  "stale_tags": [],
+  "errors": [],
+  "notes": [
+    {
+      "kind": "inactive_reserved_canu_not_preloaded",
+      "file": "assets/containers_apptainer.txt",
+      "tool": "canu",
+      "expected": "docker://quay.io/biocontainers/canu:2.3--h636b4d1_3",
+      "present": false
+    },
+    {
+      "kind": "inactive_reserved_canu_not_preloaded",
+      "file": "assets/containers_docker.txt",
+      "tool": "canu",
+      "expected": "quay.io/biocontainers/canu:2.3--h636b4d1_3",
+      "present": false
+    },
+    {
+      "kind": "existing_conda_build_unpinned",
+      "tool": "quast",
+      "version": "5.3.0",
+      "yaml": "conda/quast.yaml",
+      "env_dir": "quast-5.3.0",
+      "package_spec": "quast=5.3.0",
+      "expected_version": "5.3.0",
+      "expected_build": "py313pl5321h5ca1c30_2",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "kind": "existing_conda_build_unpinned",
+      "tool": "raven",
+      "version": "1.8.3",
+      "yaml": "conda/raven.yaml",
+      "env_dir": "raven-1.8.3",
+      "package_spec": "raven-assembler=1.8.3",
+      "expected_version": "1.8.3",
+      "expected_build": "h5ca1c30_3",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "kind": "existing_conda_build_unpinned",
+      "tool": "shasta",
+      "version": "0.14.0",
+      "yaml": "conda/shasta.yaml",
+      "env_dir": "shasta-0.14.0",
+      "package_spec": "shasta=0.14.0",
+      "expected_version": "0.14.0",
+      "expected_build": "h9948957_0",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "kind": "existing_conda_build_unpinned",
+      "tool": "soapdenovo2",
+      "version": "2.40",
+      "yaml": "conda/soapdenovo2.yaml",
+      "env_dir": "soapdenovo2-2.40",
+      "package_spec": "soapdenovo2=2.40",
+      "expected_version": "2.40",
+      "expected_build": "0",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "kind": "existing_conda_build_unpinned",
+      "tool": "velvet",
+      "version": "1.2.10",
+      "yaml": "conda/velvet.yaml",
+      "env_dir": "velvet-1.2.10",
+      "package_spec": "velvet=1.2.10",
+      "expected_version": "1.2.10",
+      "expected_build": "h577a1d6_9",
+      "version_match": true,
+      "build_status": "unpinned"
+    },
+    {
+      "kind": "existing_conda_build_unpinned",
+      "tool": "wtdbg2",
+      "version": "2.5",
+      "yaml": "conda/wtdbg2.yaml",
+      "env_dir": "wtdbg2-2.5",
+      "package_spec": "wtdbg=2.5",
+      "expected_version": "2.5",
+      "expected_build": "h577a1d6_6",
+      "version_match": true,
+      "build_status": "unpinned"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "runtime": "Nextflow 26.10.4 build 14435",
+  "syntax_parser": "v2",
+  "config_matrix": {
+    "total": 24,
+    "parse_successes": 24,
+    "behavior_checks_passed": 19,
+    "behavior_checks_failed": 5,
+    "known_eager_config_cases": [
+      "allocation_enabled",
+      "allocation_string_false",
+      "allocation_string_true",
+      "compound_cpu_count",
+      "mem_per_cpu"
+    ],
+    "interpretation": "The five failing behavior cases are retained as documented Nextflow evaluation-order limitations. A late -c params override does not recompute already evaluated base-config expressions."
+  },
+  "cli_probe": {
+    "exit_code": 0,
+    "executor": "local",
+    "maxForks": 50,
+    "queueSize": 100,
+    "arguments": "-profile slurm --use_slurm_allocation true --serial false",
+    "simulated_environment": {
+      "SLURM_JOB_ID": "123456",
+      "SLURM_CPUS_PER_TASK": "78",
+      "SLURM_MEM_PER_NODE": "480G"
+    },
+    "scope": "Actual tiny local task using production base config, no production pipeline tasks or containers."
+  },
+  "supported_usage": {
+    "cli": "Pass derived setting switches on run CLI, provided no higher-priority explicit custom executor setting conflicts.",
+    "late_config": "Set params plus the actual dependent options explicitly: process.executor, optional executor.name, process.maxForks, executor.queueSize. Loading the parameter override before expressions via includeConfig also worked in an isolated fixture."
+  },
+  "rejected_deferred_alternatives": {
+    "process.executor_closure": "Unknown executor name: closure object",
+    "process.maxForks_closure": "Cannot compare closure with Integer",
+    "executor.queueSize_closure": "Cannot coerce map to Integer",
+    "standard_lazy_gstring": "Strict parser rejects -> inside interpolation",
+    "nested_closure_gstring": "Parses but numeric coercion fails with empty string"
+  },
+  "integration": {
+    "requested_tags": 21,
+    "config_checks_passed": 42,
+    "active_asset_tags_present": 40,
+    "main_fallback_checks_passed": 15,
+    "conda_references_matched_manifest": 31,
+    "conda_package_versions_matched": 21,
+    "updated_conda_builds_match": 15,
+    "unchanged_conda_builds_unpinned": 6,
+    "active_stale_tags": 0,
+    "errors": 0,
+    "reserved_canu": "Configured as requested, no CANU process; intentionally not in preload lists."
+  },
+  "sources": [
+    "https://docs.seqera.io/nextflow/config#parameters",
+    "https://docs.seqera.io/nextflow/process#dynamic-directives"
+  ]
+}

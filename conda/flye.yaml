@@ -1,4 +1,4 @@
 name: flye
 channels: [conda-forge, bioconda]
 dependencies:
-  - flye=2.9.6
+  - flye=2.9.6=py313h7fbb527_1

@@ -1,4 +1,4 @@
 name: abyss
 channels: [conda-forge, bioconda]
 dependencies:
-  - abyss=2.3.10
+  - abyss=2.3.10=h4a2768f_3

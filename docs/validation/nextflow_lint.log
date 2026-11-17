@@ -1,0 +1,128 @@
+Linting Nextflow code..
+Linting: main.nf
+Linting: modules/repeats.nf
+Linting: nextflow.config
+Linting: custom_apptainer.config
+Linting: custom_conda.config
+Linting: custom_docker.config
+Linting: slurm/custom_apptainer.config
+Linting: slurm/hcc_scratch.config
+Linting: example_slurm_files/apptainer/custom_apptainer.config
+Linting: example_slurm_files/conda/custom_conda.config
+Warn  main.nf:151:3: The `shell` block is deprecated, use `script` instead
+│ 151 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:334:3: The `shell` block is deprecated, use `script` instead
+│ 334 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:387:3: The `shell` block is deprecated, use `script` instead
+│ 387 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:434:3: The `shell` block is deprecated, use `script` instead
+│ 434 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:483:3: The `shell` block is deprecated, use `script` instead
+│ 483 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:527:3: The `shell` block is deprecated, use `script` instead
+│ 527 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:577:3: The `shell` block is deprecated, use `script` instead
+│ 577 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:615:3: The `shell` block is deprecated, use `script` instead
+│ 615 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:660:3: The `shell` block is deprecated, use `script` instead
+│ 660 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:782:3: The `shell` block is deprecated, use `script` instead
+│ 782 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:862:5: The `shell` block is deprecated, use `script` instead
+│ 862 |     shell: "set -euo pipefail; bash !{projectDir}/bin/run_masurca.sh \
+╰     |     ^^^^^
+
+Warn  main.nf:887:3: The `shell` block is deprecated, use `script` instead
+│ 887 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:963:3: The `shell` block is deprecated, use `script` instead
+│ 963 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1139:3: The `shell` block is deprecated, use `script` instead
+│ 1139 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1235:3: The `shell` block is deprecated, use `script` instead
+│ 1235 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1282:3: The `shell` block is deprecated, use `script` instead
+│ 1282 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1317:3: The `shell` block is deprecated, use `script` instead
+│ 1317 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1372:3: The `shell` block is deprecated, use `script` instead
+│ 1372 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1426:3: The `shell` block is deprecated, use `script` instead
+│ 1426 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1526:3: The `shell` block is deprecated, use `script` instead
+│ 1526 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1566:3: The `shell` block is deprecated, use `script` instead
+│ 1566 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1606:3: The `shell` block is deprecated, use `script` instead
+│ 1606 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1645:3: The `shell` block is deprecated, use `script` instead
+│ 1645 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:1708:3: The `shell` block is deprecated, use `script` instead
+│ 1708 |   shell:
+╰     |   ^^^^^
+
+Warn  main.nf:2113:61: The use of `projectDir` in a process is discouraged -- input files should be provided as process inputs
+│ 2113 | s ?: ''} -o multiqc_out -c "${projectDir}/multiqc_config.yml" "${outdi
+╰     |                               ^^^^^^^^^^
+
+
+Warn  modules/repeats.nf:79:3: The `shell` block is deprecated, use `script` instead
+│  79 |   shell:
+╰     |   ^^^^^
+
+Warn  modules/repeats.nf:202:3: The `shell` block is deprecated, use `script` instead
+│ 202 |   shell:
+╰     |   ^^^^^
+
+Warn  modules/repeats.nf:302:3: The `shell` block is deprecated, use `script` instead
+│ 302 |   shell:
+╰     |   ^^^^^
+
+
+Nextflow linting complete!
+ ⚠️  2 files had 28 warnings
+ ✅ 10 files had no errors

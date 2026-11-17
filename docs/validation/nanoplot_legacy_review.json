@@ -1,0 +1,28 @@
+{
+  "checked_at_utc": "2026-11-02T21:12:32.922312+00:00",
+  "recommendation": "Use --plots dot only by default. Do not force --legacy hex.",
+  "source_findings": [
+    "Exact v1.48.0 hex legacy branch calls sns.jointplot with stat_func=stat; no compatibility wrapper or fallback protects this call.",
+    "Exact v1.48.0 legacy KDE branch uses np.Inf and also stat_func.",
+    "BioConda recipe version1.48.0 build1 has no seaborn/matplotlib dependencies or compatible version pins; numpy>=1.16.5 has no upper bound.",
+    "Without optional seaborn/matplotlib imports, legacy branch returns [] and produces no legacy output."
+  ],
+  "scope": "Source-level review; exact NanoPlot container legacy rendering was not executed.",
+  "evidence": [
+    {
+      "file": "/workspace/scratch/a1b2f0e3a2c6/container_sources/nanoplot_1_48_plotter.py",
+      "source_url": "https://raw.githubusercontent.com/wdecoster/NanoPlot/v1.48.0/nanoplotter/nanoplotter_main.py",
+      "sha256": "f32e9078fd3bf00a19104ad89ee9a94e2544e5e6f63eb58a08b919550b89527d"
+    },
+    {
+      "file": "/workspace/scratch/a1b2f0e3a2c6/container_sources/nanoplot_1_48_setup.py",
+      "source_url": "https://raw.githubusercontent.com/wdecoster/NanoPlot/v1.48.0/setup.py",
+      "sha256": "d913b0d8dc80459c355dd56f33d8a19a8eb44e508da8048cc7d04eec77023320"
+    },
+    {
+      "file": "/workspace/scratch/a1b2f0e3a2c6/container_sources/nanoplot_recipe.yaml",
+      "source_url": "https://raw.githubusercontent.com/bioconda/bioconda-recipes/master/recipes/nanoplot/meta.yaml",
+      "sha256": "22b349e41e31eb9585d0d3c0a5ac914b91a85433544f90dff179d2abdaddf01b"
+    }
+  ]
+}

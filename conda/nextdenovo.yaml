@@ -1,5 +1,5 @@
 name: nextdenovo
 channels: [conda-forge, bioconda]
 dependencies:
-  - nextdenovo=2.5.2
-  - python=3.10
+  - nextdenovo=2.5.2=py311hc29ee83_7
+  - python=3.11

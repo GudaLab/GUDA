@@ -1,0 +1,46 @@
+Bootstrap: docker
+From: ubuntu:22.04
+
+# Velvet 1.2.10 recompiled with BIGASSEMBLY=1 (64-bit indices).
+# Fixes the "velvetg: Can't calloc <~1.8e19> KmerOccurences" 32-bit overflow
+# that stock Velvet hits on large (e.g. mammalian) assemblies with >2.1e9 k-mers.
+#
+# Build on a node that has outbound internet (HCC build/login node):
+#   apptainer build velvet_bigassembly.sif velvet_bigassembly.def
+#
+# Then point the pipeline at it (see notes below the recipe).
+
+%post
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        build-essential wget ca-certificates zlib1g-dev libgomp1
+    cd /opt
+
+    # Get the Velvet 1.2.10 source (GitHub first, EBI mirror as fallback).
+    wget -q https://github.com/dzerbino/velvet/archive/refs/tags/v1.2.10.tar.gz -O velvet.tgz \
+      || wget -q https://www.ebi.ac.uk/~zerbino/velvet/velvet_1.2.10.tgz -O velvet.tgz
+    tar xzf velvet.tgz
+    cd velvet-1.2.10 2>/dev/null || cd velvet_1.2.10
+
+    # BIGASSEMBLY=1  -> 64-bit read/k-mer indices (the actual fix)
+    # OPENMP=1       -> multithreading (honours OMP_NUM_THREADS)
+    # LONGSEQUENCES  -> harmless; safe for long/merged reads
+    # MAXKMERLENGTH  -> >= the k the pipeline picks (caps at 71); 101 gives headroom
+    # CATEGORIES=2   -> matches paired short-read usage
+    make CATEGORIES=2 MAXKMERLENGTH=101 OPENMP=1 BIGASSEMBLY=1 LONGSEQUENCES=1
+
+    cp velveth velvetg /usr/local/bin/
+    chmod +x /usr/local/bin/velveth /usr/local/bin/velvetg
+
+    # Sanity: banner should print without the 32-bit note
+    /usr/local/bin/velvetg 2>&1 | head -3 || true
+
+    apt-get clean && rm -rf /var/lib/apt/lists/* /opt/velvet*
+
+%environment
+    export OMP_NUM_THREADS=${OMP_NUM_THREADS:-8}
+
+%labels
+    Description Velvet 1.2.10 built with BIGASSEMBLY=1 for large-genome assembly

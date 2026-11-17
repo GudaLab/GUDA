@@ -1,4 +1,4 @@
 genome_name,read_type,fastq_1,fastq_2,genome_size
-SRR15421346,long,/storage5/work/subu/Denovo_assembly/ONT/GG/fastq/SRR15421346.fastq.gz,,1.1g
-ERR16040287,short,/storage5/work/subu/Denovo_assembly/illumina/GG/fastq/ERR16040287_R1.fastq.gz,/storage5/work/subu/Denovo_assembly/illumina/GG/fastq/ERR16040287_R2.fastq.gz,1.1g
-SRR30304934,long,/storage5/work/subu/Denovo_assembly/PacBio/GG/fastq/SRR30304934.fastq.gz,,1.1g
+SRR37211250,long,/lustre/work/unmc_cbsb/subu/Denovo_assembly/ONT/DM/fastq/SRR37211250.fastq.gz,,140m
+SRR37212752,short,/lustre/work/unmc_cbsb/subu/Denovo_assembly/illumina/DM/fastq/SRR37212752_R1.fastq.gz,/lustre/work/unmc_cbsb/subu/Denovo_assembly/illumina/DM/fastq/SRR37212752_R2.fastq.gz,140m
+SRR37072445,long,/lustre/work/unmc_cbsb/subu/Denovo_assembly/PacBio/DM/fastq/SRR37072445.fastq.gz,,140m

@@ -1,4 +1,4 @@
 name: gffread
 channels: [conda-forge, bioconda]
 dependencies:
-  - gffread=0.12.7
+  - gffread=0.12.9=hf426362_0

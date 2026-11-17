@@ -1,0 +1,24 @@
+{
+  "case": "old_dfam",
+  "run": "initial",
+  "nextflow_version": "26.10.4",
+  "parser": "v2",
+  "kind": "real full-main workflow and real Python helpers; synthetic H5 and mocked bioinformatics executables",
+  "exit_code": 1,
+  "source_changed_during_run": false,
+  "process_counts": {
+    "DFAM_SETUP": 1,
+    "CHECK_INPUTS": 1
+  },
+  "statuses": {
+    "FAILED": 1,
+    "ABORTED": 1
+  },
+  "trace_rows": 2,
+  "expected_failure": true,
+  "fail_fast_exit": 78,
+  "setup_attempts": 1,
+  "discovery_started": false,
+  "optional_empty_path_input": true,
+  "optional_empty_path_renders_without_data_dir": true
+}

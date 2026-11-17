@@ -3,4 +3,5 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - repeatmodeler=2.0.7
+  - repeatmodeler=2.0.9=pl5321hdfd78af_0
+  - famdb=3.0.0

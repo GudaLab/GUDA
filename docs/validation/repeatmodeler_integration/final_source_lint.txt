@@ -1,0 +1,113 @@
+WARN: Ignoring unsupported or invalid proxy value 'socks5h://127.0.0.1:44181': Invalid proxy URL: socks5h://127.0.0.1:44181
+Linting Nextflow code..
+Linting: /workspace/scratch/a1b2f0e3a2c6/repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf
+Linting: /workspace/scratch/a1b2f0e3a2c6/repeatmodeler_fix/GUDA_nextflow_pipeline/modules/repeats.nf
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:151:3: The `shell` block is deprecated, use `script` instead
+│ 151 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:334:3: The `shell` block is deprecated, use `script` instead
+│ 334 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:387:3: The `shell` block is deprecated, use `script` instead
+│ 387 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:434:3: The `shell` block is deprecated, use `script` instead
+│ 434 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:483:3: The `shell` block is deprecated, use `script` instead
+│ 483 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:527:3: The `shell` block is deprecated, use `script` instead
+│ 527 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:577:3: The `shell` block is deprecated, use `script` instead
+│ 577 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:615:3: The `shell` block is deprecated, use `script` instead
+│ 615 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:660:3: The `shell` block is deprecated, use `script` instead
+│ 660 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:782:3: The `shell` block is deprecated, use `script` instead
+│ 782 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:862:5: The `shell` block is deprecated, use `script` instead
+│ 862 |     shell: "set -euo pipefail; bash !{projectDir}/bin/run_masurca.sh \
+╰     |     ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:887:3: The `shell` block is deprecated, use `script` instead
+│ 887 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:963:3: The `shell` block is deprecated, use `script` instead
+│ 963 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1139:3: The `shell` block is deprecated, use `script` instead
+│ 1139 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1235:3: The `shell` block is deprecated, use `script` instead
+│ 1235 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1282:3: The `shell` block is deprecated, use `script` instead
+│ 1282 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1317:3: The `shell` block is deprecated, use `script` instead
+│ 1317 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1372:3: The `shell` block is deprecated, use `script` instead
+│ 1372 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1426:3: The `shell` block is deprecated, use `script` instead
+│ 1426 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1526:3: The `shell` block is deprecated, use `script` instead
+│ 1526 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1566:3: The `shell` block is deprecated, use `script` instead
+│ 1566 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1606:3: The `shell` block is deprecated, use `script` instead
+│ 1606 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1645:3: The `shell` block is deprecated, use `script` instead
+│ 1645 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:1708:3: The `shell` block is deprecated, use `script` instead
+│ 1708 |   shell:
+╰     |   ^^^^^
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/main.nf:2113:61: The use of `projectDir` in a process is discouraged -- input files should be provided as process inputs
+│ 2113 | s ?: ''} -o multiqc_out -c "${projectDir}/multiqc_config.yml" "${outdi
+╰     |                               ^^^^^^^^^^
+
+
+Warn  repeatmodeler_fix/GUDA_nextflow_pipeline/modules/repeats.nf:168:3: The `shell` block is deprecated, use `script` instead
+│ 168 |   shell:
+╰     |   ^^^^^
+
+
+Nextflow linting complete!
+ ⚠️  2 files had 26 warnings
+ ✅ 2 files had no errors

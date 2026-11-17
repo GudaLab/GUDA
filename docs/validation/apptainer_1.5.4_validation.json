@@ -1,0 +1,86 @@
+{
+  "checked_at_utc": "2026-11-02T21:09:14.383036+00:00",
+  "apptainer_release": "1.5.4",
+  "official_asset_url": "https://github.com/apptainer/apptainer/releases/download/v1.5.4/apptainer_1.5.4_amd64.deb",
+  "official_asset_digest": "sha256:281cf9bd68f16b6f7c34a3a94d77668bc327b9c09db0412ce7890162734a97f7",
+  "asset_digest_matches": true,
+  "runtime_type": "Unpacked official non-setuid Debian package; local runtime libraries; no system install",
+  "pull_test": {
+    "image": "docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0",
+    "exit_code": 0,
+    "result": "Successfully fetched OCI layers and created local SIF with Apptainer 1.5.4"
+  },
+  "execution_status": "NOT_VALIDATED",
+  "execution_limitations": [
+    "Workspace-local relocated starter cannot resolve libsubid.so.4 after clearing LD_LIBRARY_PATH.",
+    "Host unprivileged namespace probe also fails: /proc/self/uid_map is read-only."
+  ],
+  "files": [
+    {
+      "path": "/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/apptainer_1.5.4_amd64.deb",
+      "size": 32859864,
+      "sha256": "281cf9bd68f16b6f7c34a3a94d77668bc327b9c09db0412ce7890162734a97f7"
+    },
+    {
+      "path": "/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/fastp-1.4.0.sif",
+      "size": 22073344,
+      "sha256": "ce69dac08184064ec020cab4f2def4c00556d05ef3a06341f95cb3e5e76c66e2"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/bin/apptainer",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "apptainer version 1.5.4\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/bin/apptainer",
+        "buildcfg"
+      ],
+      "exit_code": 0,
+      "stdout": "PACKAGE_NAME=apptainer\nPACKAGE_VERSION=1.5.4\nBUILDDIR=/build/src/builddir\nPREFIX=/usr\nEXECPREFIX=/usr\nBINDIR=/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/bin\nSBINDIR=/usr/sbin\nLIBEXECDIR=/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/libexec\nDATAROOTDIR=/usr/share\nDATADIR=/usr/share\nSYSCONFDIR=/etc\nSHAREDSTATEDIR=/usr/com\nLOCALSTATEDIR=/var/lib\nRUNSTATEDIR=/var/lib/run\nINCLUDEDIR=/usr/include\nDOCDIR=/usr/share/doc/apptainer\nINFODIR=/usr/share/info\nLIBDIR=/usr/lib\nLOCALEDIR=/usr/share/locale\nMANDIR=/usr/share/man\nAPPTAINER_CONFDIR=/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/etc/apptainer\nSESSIONDIR=/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/var/lib/apptainer/mnt/session\nPLUGIN_ROOTDIR=/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/libexec/apptainer/plugin\nAPPTAINER_CONF_FILE=/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/etc/apptainer/apptainer.conf\nAPPTAINER_SUID_INSTALL=0\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/bin/apptainer",
+        "inspect",
+        "--json",
+        "/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/fastp-1.4.0.sif"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n\t\"data\": {\n\t\t\"attributes\": {\n\t\t\t\"labels\": {\n\t\t\t\t\"bash\": \"GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)\",\n\t\t\t\t\"busybox\": \"BusyBox v1.36.1 (2024-06-02 11:42:27 UTC) multi-call binary.\",\n\t\t\t\t\"deb-list\": \"gcc-12-base_12.2.0-14_amd64.deb|libc6_2.36-9+deb12u7_amd64.deb|libgcc-s1_12.2.0-14_amd64.deb|base-passwd_3.6.1_amd64.deb|bash_5.2.15-2+b2_amd64.deb|libc-bin_2.36-9+deb12u7_amd64.deb|libcrypt1_1%3a4.4.33-2_amd64.deb|libtinfo6_6.4-4_amd64.deb|login_1%3a4.13+dfsg1-1+b1_amd64.deb|ncurses-base_6.4-4_all.deb|base-files_12.4+deb12u5_amd64.deb\",\n\t\t\t\t\"glibc\": \"GNU C Library (Debian GLIBC 2.36-9+deb12u7) stable release version 2.36.\",\n\t\t\t\t\"io.buildah.version\": \"1.35.4\",\n\t\t\t\t\"org.label-schema.build-arch\": \"amd64\",\n\t\t\t\t\"org.label-schema.build-date\": \"Monday_2_November_2026_16:8:39_EST\",\n\t\t\t\t\"org.label-schema.schema-version\": \"1.0\",\n\t\t\t\t\"org.label-schema.usage.apptainer.version\": \"1.5.4\",\n\t\t\t\t\"org.label-schema.usage.singularity.deffile.bootstrap\": \"docker\",\n\t\t\t\t\"org.label-schema.usage.singularity.deffile.from\": \"quay.io/biocontainers/fastp:1.4.0--h43da1c4_0\",\n\t\t\t\t\"org.opencontainers.image.base.digest\": \"sha256:7dcc9e128315636a3c471a82617ca7a103e823cc22d65beb28794d06c1920e1d\",\n\t\t\t\t\"org.opencontainers.image.base.name\": \"quay.io/biocontainers/fastp:1.4.0--h43da1c4_0\",\n\t\t\t\t\"pkg-list\": \"gcc-12-base|libc6|libgcc-s1|base-passwd|bash|libc-bin|libcrypt1|libtinfo6|login|ncurses-base|base-files\"\n\t\t\t}\n\t\t}\n\t},\n\t\"type\": \"container\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/usr/bin/apptainer",
+        "exec",
+        "--userns",
+        "--no-home",
+        "--containall",
+        "/workspace/scratch/a1b2f0e3a2c6/runtime/apptainer-1.5.4/fastp-1.4.0.sif",
+        "fastp",
+        "--version"
+      ],
+      "exit_code": 127,
+      "stdout": "",
+      "stderr": "Apptainer runtime parent: fastp-1.4.0.sif: error while loading shared libraries: libsubid.so.4: cannot open shared object file: No such file or directory\n"
+    },
+    {
+      "argv": [
+        "unshare",
+        "-Ur",
+        "true"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "unshare: cannot open /proc/self/uid_map: Read-only file system\n"
+    }
+  ]
+}

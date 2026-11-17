@@ -1,0 +1,984 @@
+{
+  "nextflow": "26.10.4",
+  "parser": "v2",
+  "total": 24,
+  "passed": 19,
+  "failed": 5,
+  "cases": [
+    {
+      "name": "allocation_disabled",
+      "profile": "slurm",
+      "env": {
+        "SLURM_JOB_ID": "123456",
+        "SLURM_CPUS_PER_TASK": "78",
+        "SLURM_MEM_PER_NODE": "480G"
+      },
+      "override": "params.use_slurm_allocation = false\n",
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": 78,
+        "params.slurm_allocation_mem": "491520 MB",
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": 78,
+          "observed": 78,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": "491520 MB",
+          "observed": "491520 MB",
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": 78,
+        "params.slurm_allocation_mem": "491520 MB",
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "allocation_enabled",
+      "profile": "slurm",
+      "env": {
+        "SLURM_JOB_ID": "123456",
+        "SLURM_CPUS_PER_TASK": "78",
+        "SLURM_MEM_PER_NODE": "480G"
+      },
+      "override": "params.use_slurm_allocation = true\n",
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": 78,
+        "params.slurm_allocation_mem": "491520 MB",
+        "process.executor": "local"
+      },
+      "returncode": 0,
+      "passed": false,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": 78,
+          "observed": 78,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": "491520 MB",
+          "observed": "491520 MB",
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "local",
+          "observed": "slurm",
+          "passed": false
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": true,
+        "params.slurm_allocation_cpus": 78,
+        "params.slurm_allocation_mem": "491520 MB",
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "allocation_enabled_without_job",
+      "profile": "slurm",
+      "env": {},
+      "override": "params.use_slurm_allocation = true\n",
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": true,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "allocation_string_false",
+      "profile": "slurm",
+      "env": {
+        "SLURM_JOB_ID": "123456",
+        "SLURM_CPUS_PER_TASK": "78",
+        "SLURM_MEM_PER_NODE": "480G"
+      },
+      "override": "params.use_slurm_allocation = 'false'\nparams.serial = 'false'\n",
+      "config": null,
+      "expected": {
+        "process.executor": "slurm",
+        "process.maxForks": 50,
+        "executor.queueSize": 100
+      },
+      "returncode": 0,
+      "passed": false,
+      "checks": [
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        },
+        {
+          "key": "process.maxForks",
+          "expected": 50,
+          "observed": 1,
+          "passed": false
+        },
+        {
+          "key": "executor.queueSize",
+          "expected": 100,
+          "observed": 1,
+          "passed": false
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": "false",
+        "params.slurm_allocation_cpus": 78,
+        "params.slurm_allocation_mem": "491520 MB",
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "allocation_string_true",
+      "profile": "slurm",
+      "env": {
+        "SLURM_JOB_ID": "123456",
+        "SLURM_CPUS_PER_TASK": "78",
+        "SLURM_MEM_PER_NODE": "480G"
+      },
+      "override": "params.use_slurm_allocation = 'true'\n",
+      "config": null,
+      "expected": {
+        "process.executor": "local"
+      },
+      "returncode": 0,
+      "passed": false,
+      "checks": [
+        {
+          "key": "process.executor",
+          "expected": "local",
+          "observed": "slurm",
+          "passed": false
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": "true",
+        "params.slurm_allocation_cpus": 78,
+        "params.slurm_allocation_mem": "491520 MB",
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "compound_cpu_count",
+      "profile": "slurm",
+      "env": {
+        "SLURM_JOB_ID": "123456",
+        "SLURM_JOB_CPUS_PER_NODE": "64(x2)",
+        "SLURM_MEM_PER_CPU": "1024"
+      },
+      "override": "params.use_slurm_allocation = true\n",
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": 64,
+        "params.slurm_allocation_mem": "65536 MB",
+        "process.executor": "local"
+      },
+      "returncode": 0,
+      "passed": false,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": 64,
+          "observed": 64,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": "65536 MB",
+          "observed": "65536 MB",
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "local",
+          "observed": "slurm",
+          "passed": false
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": true,
+        "params.slurm_allocation_cpus": 64,
+        "params.slurm_allocation_mem": "65536 MB",
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "cpu_priority_and_decimal",
+      "profile": "slurm",
+      "env": {
+        "SLURM_CPUS_PER_TASK": "8",
+        "SLURM_CPUS_ON_NODE": "64",
+        "SLURM_JOB_CPUS_PER_NODE": "64(x2)",
+        "SLURM_MEM_PER_NODE": "1.5G"
+      },
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": 8,
+        "params.slurm_allocation_mem": "1536 MB",
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": 8,
+          "observed": 8,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": "1536 MB",
+          "observed": "1536 MB",
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": 8,
+        "params.slurm_allocation_mem": "1536 MB",
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "custom_custom_apptainer",
+      "profile": "slurm,apptainer",
+      "env": {},
+      "override": null,
+      "config": "/workspace/scratch/a1b2f0e3a2c6/updated/GUDA_nextflow_pipeline/custom_apptainer.config",
+      "expected": {
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 500,
+        "process.executor": "slurm",
+        "executor.queueSize": 800,
+        "apptainer.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "custom_custom_conda",
+      "profile": "slurm,conda",
+      "env": {},
+      "override": null,
+      "config": "/workspace/scratch/a1b2f0e3a2c6/updated/GUDA_nextflow_pipeline/custom_conda.config",
+      "expected": {
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 500,
+        "process.executor": "slurm",
+        "executor.queueSize": 800,
+        "conda.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "custom_custom_docker",
+      "profile": "slurm,docker",
+      "env": {},
+      "override": null,
+      "config": "/workspace/scratch/a1b2f0e3a2c6/updated/GUDA_nextflow_pipeline/custom_docker.config",
+      "expected": {
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 500,
+        "process.executor": "slurm",
+        "executor.queueSize": 800,
+        "docker.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "custom_example_slurm_files_apptainer_custom_apptainer",
+      "profile": "slurm,apptainer",
+      "env": {},
+      "override": null,
+      "config": "/workspace/scratch/a1b2f0e3a2c6/updated/GUDA_nextflow_pipeline/example_slurm_files/apptainer/custom_apptainer.config",
+      "expected": {
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 500,
+        "process.executor": "slurm",
+        "executor.queueSize": 800,
+        "apptainer.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "custom_example_slurm_files_conda_custom_conda",
+      "profile": "slurm,conda",
+      "env": {},
+      "override": null,
+      "config": "/workspace/scratch/a1b2f0e3a2c6/updated/GUDA_nextflow_pipeline/example_slurm_files/conda/custom_conda.config",
+      "expected": {
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 500,
+        "process.executor": "slurm",
+        "executor.queueSize": 800,
+        "conda.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "custom_slurm_custom_apptainer",
+      "profile": "slurm,apptainer",
+      "env": {},
+      "override": null,
+      "config": "/workspace/scratch/a1b2f0e3a2c6/updated/GUDA_nextflow_pipeline/slurm/custom_apptainer.config",
+      "expected": {
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 500,
+        "process.executor": "slurm",
+        "executor.queueSize": 800,
+        "apptainer.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "custom_slurm_hcc_scratch",
+      "profile": "slurm,apptainer",
+      "env": {},
+      "override": null,
+      "config": "/workspace/scratch/a1b2f0e3a2c6/updated/GUDA_nextflow_pipeline/slurm/hcc_scratch.config",
+      "expected": {
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 50,
+        "apptainer.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "kilobytes_round_up",
+      "profile": "slurm",
+      "env": {
+        "SLURM_CPUS_ON_NODE": "8",
+        "SLURM_MEM_PER_NODE": "1025K"
+      },
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": 8,
+        "params.slurm_allocation_mem": "2 MB",
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": 8,
+          "observed": 8,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": "2 MB",
+          "observed": "2 MB",
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": 8,
+        "params.slurm_allocation_mem": "2 MB",
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "mem_per_cpu",
+      "profile": "slurm",
+      "env": {
+        "SLURM_JOB_ID": "123456",
+        "SLURM_CPUS_PER_TASK": "8",
+        "SLURM_MEM_PER_CPU": "8192"
+      },
+      "override": "params.use_slurm_allocation = true\n",
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": 8,
+        "params.slurm_allocation_mem": "65536 MB",
+        "process.executor": "local"
+      },
+      "returncode": 0,
+      "passed": false,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": 8,
+          "observed": 8,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": "65536 MB",
+          "observed": "65536 MB",
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "local",
+          "observed": "slurm",
+          "passed": false
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": true,
+        "params.slurm_allocation_cpus": 8,
+        "params.slurm_allocation_mem": "65536 MB",
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "profile_apptainer",
+      "profile": "apptainer",
+      "env": {},
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "apptainer.enabled": true
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "apptainer.enabled",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "executor.queueSize": 1,
+        "apptainer.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "profile_conda",
+      "profile": "conda",
+      "env": {},
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "conda.enabled": true
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "conda.enabled",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "executor.queueSize": 1,
+        "conda.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "profile_docker",
+      "profile": "docker",
+      "env": {},
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "docker.enabled": true
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "docker.enabled",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "executor.queueSize": 1,
+        "docker.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "profile_slurm",
+      "profile": "slurm",
+      "env": {},
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.executor": "slurm"
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    },
+    {
+      "name": "profile_slurm_apptainer",
+      "profile": "slurm,apptainer",
+      "env": {},
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.executor": "slurm",
+        "apptainer.enabled": true
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        },
+        {
+          "key": "apptainer.enabled",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1,
+        "apptainer.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "profile_slurm_conda",
+      "profile": "slurm,conda",
+      "env": {},
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.executor": "slurm",
+        "conda.enabled": true
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        },
+        {
+          "key": "conda.enabled",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1,
+        "conda.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "profile_slurm_docker",
+      "profile": "slurm,docker",
+      "env": {},
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.executor": "slurm",
+        "docker.enabled": true
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "process.executor",
+          "expected": "slurm",
+          "observed": "slurm",
+          "passed": true
+        },
+        {
+          "key": "docker.enabled",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "process.executor": "slurm",
+        "executor.queueSize": 1,
+        "docker.enabled": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "profile_standard",
+      "profile": "standard",
+      "env": {},
+      "override": null,
+      "config": null,
+      "expected": {
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null
+      },
+      "returncode": 0,
+      "passed": true,
+      "checks": [
+        {
+          "key": "params.slurm_allocation_cpus",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "params.slurm_allocation_mem",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        }
+      ],
+      "selected": {
+        "params.use_slurm_allocation": false,
+        "params.slurm_allocation_cpus": null,
+        "params.slurm_allocation_mem": null,
+        "process.maxForks": 1,
+        "executor.queueSize": 1
+      },
+      "stderr": ""
+    }
+  ]
+}

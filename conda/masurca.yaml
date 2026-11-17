@@ -1,4 +1,4 @@
 name: masurca
 channels: [conda-forge, bioconda]
 dependencies:
-  - masurca=4.1.4
+  - masurca=4.1.4=ha5bb246_2

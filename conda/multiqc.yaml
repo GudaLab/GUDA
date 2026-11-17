@@ -1,4 +1,4 @@
 name: multiqc
 channels: [conda-forge, bioconda]
 dependencies:
-  - multiqc=1.33
+  - multiqc=1.35=pyhdfd78af_2

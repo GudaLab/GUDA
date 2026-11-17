@@ -1,0 +1,9 @@
+{
+  "requested_container_inventory_unchanged": true,
+  "files_compared": [
+    "assets/container_versions.tsv",
+    "assets/containers_apptainer.txt",
+    "assets/containers_docker.txt",
+    "custom_docker.config"
+  ]
+}

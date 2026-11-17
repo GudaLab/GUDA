@@ -1,4 +1,4 @@
 name: nanoplot
 channels: [conda-forge, bioconda]
 dependencies:
-  - nanoplot=1.46.2
+  - nanoplot=1.48.0=pyhdfd78af_1
