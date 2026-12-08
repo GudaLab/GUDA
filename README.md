@@ -1,4 +1,4 @@
-# GUDA - Genome Unified De novo Assembly & Annotation
+# GUDA - Genome Unified De novo Assembly & annotation
 
 GUDA is a Nextflow DSL2 pipeline for de novo assembly, repeat masking, annotation, and QC from both long-read and short-read data. The runtime is selectable at launch time: **conda**, **apptainer**, or **docker**.
 
