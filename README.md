@@ -532,7 +532,7 @@ RepeatModeler 2.0.9, RepeatMasker 4.2.4, FamDB 3.0.0 and Dfam 4.0.
 | Runtime | RepeatModeler / RepeatMasker source |
 |---|---|
 | `-profile apptainer` / `-profile docker` | [Dfam TE Tools](https://github.com/Dfam-consortium/TETools) image `dfam/tetools:2.00` (one image for both tools; it also bundles LTR_retriever, genometools, MAFFT and NINJA for `--repeatmodeler_ltrstruct true`) |
-| `-profile conda` | Bioconda envs `repeatmodeler-2.0.9-pl5321hdfd78af_0` (with `famdb=3.0.0`) and `repeatmasker-4.2.4-pl5321hdfd78af_0` |
+| `-profile conda` | Bioconda envs `repeatmodeler-2.0.9-pl5321hdfd78af_0` and `repeatmasker-4.2.4-pl5321hdfd78af_0` |
 
 `DFAM_SETUP` prepares the same Dfam 4.0 classification resources in every runtime. TE Tools 2.00 keeps
 `famdb.py` in `/opt/FamDB` without putting it on `PATH`, so `DFAM_SETUP` and `REPEATMODELER2` append
