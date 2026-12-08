@@ -15,8 +15,8 @@ container_canu	canu	2.3--h636b4d1_3	docker://quay.io/biocontainers/canu:2.3--h63
 container_busco	busco	6.1.0--pyhdfd78af_2	docker://quay.io/biocontainers/busco:6.1.0--pyhdfd78af_2	active
 container_augustus	augustus	3.5.0--pl5321h5653ebf_10	docker://quay.io/biocontainers/augustus:3.5.0--pl5321h5653ebf_10	active
 container_multiqc	multiqc	1.35--pyhdfd78af_2	docker://quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2	active
-container_repeatmodeler	repeatmodeler	2.0.9--pl5321hdfd78af_0	docker://quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0	active
-container_repeatmasker	repeatmasker	4.2.4--pl5321hdfd78af_0	docker://quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0	active
+container_repeatmodeler	dfam-tetools	2.00	docker://dfam/tetools:2.00	active
+container_repeatmasker	dfam-tetools	2.00	docker://dfam/tetools:2.00	active
 container_flye	flye	2.9.6--py313h7fbb527_1	docker://quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1	active
 container_shasta	shasta	0.14.0--h9948957_0	docker://quay.io/biocontainers/shasta:0.14.0--h9948957_0	active
 container_nextdenovo	nextdenovo	2.5.2--py311hc29ee83_7	docker://quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7	active

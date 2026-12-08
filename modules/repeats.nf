@@ -89,6 +89,10 @@ process DFAM_SETUP {
   def dataOption = famdb_data_input ? "--data-dir ${repeatShellQuote(famdb_data_input)}" : ''
   """
   set -euo pipefail
+  # Dfam TE Tools 2.00 (apptainer/docker) ships FamDB 3.0.0 as /opt/FamDB/famdb.py but does not
+  # put it on PATH. Append it so the helper finds famdb.py. No effect for conda/biocontainers:
+  # the directory does not exist there and their own famdb.py stays first on PATH.
+  if [[ -x /opt/FamDB/famdb.py ]]; then export PATH="\$PATH:/opt/FamDB"; fi
   python3 ${repeatShellQuote(prepare_helper)} \\
     --output RM_Libraries \\
     --release ${repeatShellQuote(dfam_release)} \\
@@ -129,6 +133,10 @@ process REPEATMODELER2 {
   def ltrOption = (params.repeatmodeler_ltrstruct != null && params.repeatmodeler_ltrstruct.toString().toBoolean()) ? '--ltrstruct' : ''
   """
   set -euo pipefail
+  # Dfam TE Tools 2.00 (apptainer/docker) ships FamDB 3.0.0 as /opt/FamDB/famdb.py but does not
+  # put it on PATH. Append it so the helper finds famdb.py. No effect for conda/biocontainers:
+  # the directory does not exist there and their own famdb.py stays first on PATH.
+  if [[ -x /opt/FamDB/famdb.py ]]; then export PATH="\$PATH:/opt/FamDB"; fi
   python3 ${repeatShellQuote(modeler_helper)} \\
     --assembly ${repeatShellQuote(assembly)} \\
     --database ${repeatShellQuote("${genome_name}.${assembler}.db")} \\

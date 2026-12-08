@@ -526,6 +526,20 @@ for a cluster with a `withName: 'REPEATMASKER_SOFTMASK'` block in your site conf
 Note that `-pa` is derived from the CPU count and the engine: with `rmblast`
 (4 cores per job) 32 CPUs give `-pa 8`.
 
+**RepeatModeler/RepeatMasker in each runtime.** All three runtimes use the same versions:
+RepeatModeler 2.0.9, RepeatMasker 4.2.4, FamDB 3.0.0 and Dfam 4.0.
+
+| Runtime | RepeatModeler / RepeatMasker source |
+|---|---|
+| `-profile apptainer` / `-profile docker` | [Dfam TE Tools](https://github.com/Dfam-consortium/TETools) image `dfam/tetools:2.00` (one image for both tools; it also bundles LTR_retriever, genometools, MAFFT and NINJA for `--repeatmodeler_ltrstruct true`) |
+| `-profile conda` | Bioconda envs `repeatmodeler-2.0.9-pl5321hdfd78af_0` (with `famdb=3.0.0`) and `repeatmasker-4.2.4-pl5321hdfd78af_0` |
+
+`DFAM_SETUP` prepares the same Dfam 4.0 classification resources in every runtime. TE Tools 2.00 keeps
+`famdb.py` in `/opt/FamDB` without putting it on `PATH`, so `DFAM_SETUP` and `REPEATMODELER2` append
+that directory when it exists. To use the previous biocontainers images instead, pass
+`--container_repeatmodeler docker://quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0` and
+`--container_repeatmasker docker://quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0` (without `docker://` for `-profile docker`).
+
 | Parameter | Default |
 |---|---|
 | `--run_repeats` | `true` |
@@ -596,8 +610,8 @@ Note that `-pa` is derived from the CPU count and the engine: with `rmblast`
 | `--container_busco` | `'docker://quay.io/biocontainers/busco:6.1.0--pyhdfd78af_2'` |
 | `--container_augustus` | `'docker://quay.io/biocontainers/augustus:3.5.0--pl5321h5653ebf_10'` |
 | `--container_multiqc` | `'docker://quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2'` |
-| `--container_repeatmodeler` | `'docker://quay.io/biocontainers/repeatmodeler:2.0.9--pl5321hdfd78af_0'` |
-| `--container_repeatmasker` | `'docker://quay.io/biocontainers/repeatmasker:4.2.4--pl5321hdfd78af_0'` |
+| `--container_repeatmodeler` | `'docker://dfam/tetools:2.00'` |
+| `--container_repeatmasker` | `'docker://dfam/tetools:2.00'` |
 | `--container_flye` | `'docker://quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1'` |
 | `--container_shasta` | `'docker://quay.io/biocontainers/shasta:0.14.0--h9948957_0'` |
 | `--container_nextdenovo` | `'docker://quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7'` |
