@@ -615,3 +615,8 @@ that directory when it exists. To use the previous biocontainers images instead,
 | `--container_flye` | `'docker://quay.io/biocontainers/flye:2.9.6--py313h7fbb527_1'` |
 | `--container_shasta` | `'docker://quay.io/biocontainers/shasta:0.14.0--h9948957_0'` |
 | `--container_nextdenovo` | `'docker://quay.io/biocontainers/nextdenovo:2.5.2--py311hc29ee83_7'` |
+
+
+## License
+
+This project is licensed under the GPL-3.0 License - see the [LICENSE](LICENSE)
